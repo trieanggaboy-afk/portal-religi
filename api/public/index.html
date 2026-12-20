@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RELIGI | Relawan Inspirasi Generasi Indonesia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--p:#0f766e;--a:#0f172a;--b:#0f766e;--bg:#f8fafc;--r:1rem}
+body{background:var(--bg);font-family:system-ui,sans-serif;color:#0f172a}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:var(--r)}
+.hero{background:linear-gradient(135deg,var(--a),var(--b));background-size:cover;border-radius:var(--r)}
+.tab{display:none}.tab.on{display:block}
+.inp{width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:.75rem;font-size:.875rem;background:#fff}
+.btn{padding:.6rem 1rem;border-radius:.75rem;font-weight:700;font-size:.8rem;background:var(--p);color:#fff}
+.btn2{padding:.6rem 1rem;border-radius:.75rem;font-weight:700;font-size:.8rem;background:#e2e8f0}
+.edit [data-k]{outline:2px dashed #0284c7;cursor:text}
+#pkmap,#map{z-index:0}
+</style></head>
+<body>
+<div id="toast" class="fixed top-3 right-3 z-[9999] space-y-2"></div>
+<header class="sticky top-0 z-[1000] bg-slate-900 text-white shadow">
+<div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+<img id="logo" class="h-10 hidden rounded" alt="">
+<div><b data-k="brand" class="text-lg">RELIGI</b><div data-k="tag" class="text-xs text-slate-300">Relawan Inspirasi Generasi Indonesia</div></div></div>
+<nav id="nav" class="max-w-6xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto text-sm"></nav></header>
+<main class="max-w-6xl mx-auto px-4 py-6">
+<section id="t-home" class="tab on space-y-6">
+<div id="hero" class="hero text-white p-8 sm:p-12 space-y-3">
+<h1 data-k="h1" class="text-3xl sm:text-5xl font-extrabold">Selamat Datang, Sobat Religi!</h1>
+<p data-k="h2" class="text-lg italic text-teal-100">"Dari relawan menjadi gerakan: pemuda yang melayani, belajar, dan memimpin dari kampungnya sendiri menuju Indonesia Emas 2045."</p>
+<p data-k="h3" class="text-slate-200 max-w-3xl">RELIGI adalah wadah kolaborasi masyarakat, perusahaan, pengusaha, dan generasi muda yang religius, nasionalis, kreatif, dan inspiratif.</p>
+<div class="flex gap-2 pt-2"><button class="btn" onclick="go('member')">Gabung Kader</button><button class="btn2 text-slate-900" onclick="go('map')">Lihat Peta</button></div></div>
+<div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+<div class="card p-6"><h2 data-k="v_t" class="font-extrabold text-xl mb-2">Visi</h2><p data-k="v_p">Menjadi lembaga yang berorientasi pada gerakan ke-relawan-an, kolaborasi sosial dan pemberdayaan berkelanjutan guna mewujudkan Indonesia yang mandiri, religius, nasionalis, inovatif, kreatif dan inspiratif.</p></div>
+<div class="grid md:grid-cols-5 gap-3" id="pilar"></div></section>
+<section id="t-map" class="tab space-y-3">
+<div class="flex flex-wrap gap-2" id="mapf"></div>
+<div class="card overflow-hidden"><div id="map" style="height:520px"></div></div></section>
+</main>
+<footer class="bg-slate-900 text-slate-300 text-xs"><div class="max-w-6xl mx-auto px-4 py-5 flex justify-between items-center"><span data-k="foot">Yayasan Relawan Inspirasi Generasi Indonesia (RELIGI)</span><button class="btn bg-amber-500 text-slate-900" style="background:#f59e0b;color:#0f172a" onclick="openAdmin()">⚙ Super Admin</button></div></footer>
+
+<div id="pk" class="fixed inset-0 z-[3000] hidden bg-black/60 p-3"><div class="max-w-3xl mx-auto bg-white rounded-2xl p-4 space-y-2">
+<div class="flex gap-2"><input id="pkq" class="inp" placeholder="Cari alamat / desa / kecamatan…"><button class="btn" onclick="pkSearch()">Cari</button></div>
+<p class="text-xs text-slate-600">Klik peta atau geser pin untuk menentukan titik yang tepat. <b id="pkinfo"></b></p>
+<div id="pkmap" style="height:380px" class="rounded-xl"></div>
+<div class="flex justify-end gap-2"><button class="btn2" onclick="pkClose()">Batal</button><button class="btn" onclick="pkOk()">Pakai Titik Ini</button></div></div></div>
+
+<div id="adm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-4xl mx-auto bg-white rounded-2xl p-5 space-y-4 my-4">
+<div class="flex justify-between"><h2 class="font-extrabold text-lg">Super Admin</h2><button class="btn2" onclick="$('#adm').classList.add('hidden')">Tutup ✕</button></div>
+<div id="a-login" class="max-w-sm mx-auto space-y-3"><input id="a-pw" type="password" class="inp" placeholder="Password Super Admin"><button class="btn w-full" onclick="login()">Masuk</button></div>
+<div id="a-work" class="hidden space-y-4">
+<div class="flex gap-2 flex-wrap"><button class="btn" onclick="atab('mod')">Verifikasi Data</button><button class="btn2" onclick="atab('look')">Tampilan & Redaksi</button><button class="btn2" onclick="atab('opt')">Dropdown</button><button class="btn2" onclick="logout()">Keluar</button></div>
+<div id="a-mod"><div id="mk" class="flex gap-1 flex-wrap mb-2"></div><div id="ml" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+<div id="a-look" class="hidden space-y-3 text-xs">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<label>Hero awal<input id="c-a" type="color" class="w-full h-9"></label><label>Hero akhir<input id="c-b" type="color" class="w-full h-9"></label>
+<label>Warna aksen<input id="c-p" type="color" class="w-full h-9"></label><label>Latar<input id="c-bg" type="color" class="w-full h-9"></label></div>
+<label class="block">Sudut kartu<select id="c-r" class="inp"><option value=".5rem">Tegas</option><option value="1rem">Standar</option><option value="1.5rem">Lembut</option></select></label>
+<label class="block">Logo<input type="file" accept="image/*" onchange="upImg(event,'logo',300)"></label>
+<label class="block">Foto banner beranda<input type="file" accept="image/*" onchange="upImg(event,'heroImg',1000)"></label>
+<label class="block">Rekening donasi<input id="c-rek" class="inp" placeholder="Bank — no rekening a.n. …"></label>
+<button class="btn2" id="ebtn" onclick="toggleEdit()">Aktifkan Edit Teks Langsung di Halaman</button>
+<button class="btn" onclick="saveSite()">Simpan & Publikasikan</button></div>
+<div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
+</div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+let S={},R=[],admin=false,map,lg,modKind='member',editing=false;
+const COL={member:'#0f766e',complaint:'#d97706',donation:'#0284c7',partner:'#7c3aed',report:'#dc2626'};
+const K={
+member:{tab:'Gabung Kader',h:'Pendaftaran Kader & KTA Digital',f:[['name','Nama lengkap'],['phone','No. WhatsApp','tel'],['role','Peran','s',['Kader Relawan','Koordinator Simpul','Pengurus Daerah','Pengurus Wilayah','Pengurus Pusat','Anggota GARDA','Anggota SAPA']],['institution','Instansi / Kampus / Komunitas'],['city','Kabupaten / Kota'],['province','Provinsi']],t:r=>r.data.name,s:r=>`${r.code} • ${r.data.role} • ${r.data.city}`},
+complaint:{tab:'Pengaduan',h:'Pengaduan Warga',f:[['name','Nama pelapor'],['category','Kategori','s',['Sosial & Hunian Layak','Pendidikan','Kerukunan & Anti-Hoaks','Perlindungan Perempuan & Anak','Kedaruratan Lapangan']],['location','Desa / Kecamatan'],['desc','Rincian pengaduan','ta']],t:r=>`[${r.data.category}] ${r.data.name}`,s:r=>r.data.desc},
+donation:{tab:'Donasi',h:'Donasi Publik',f:[['donor','Nama donatur'],['amount','Nominal (Rp)','number'],['program','Program','s',['RELIGI Peduli','RELIGI Cerdas','RELIGI Harmoni','RELIGI Berbudaya & Kreatif']],['location','Kota asal'],['message','Doa / pesan']],t:r=>`${r.data.donor} — ${rp(r.data.amount)}`,s:r=>`${r.data.program} • "${r.data.message||'Semoga berkah'}"`},
+partner:{tab:'Kemitraan CSR',h:'Mitra Perusahaan CSR',f:[['company','Perusahaan / lembaga'],['sector','Sektor industri'],['pic','Narahubung (PIC)'],['region','Wilayah sasaran'],['notes','Rencana kolaborasi','ta']],t:r=>r.data.company,s:r=>`${r.data.sector} • ${r.data.region}`},
+report:{tab:'Realisasi & LPJ',h:'Realisasi Kegiatan & Dana',f:[['kta','Nomor KTA Penanggung Jawab'],['coordinator','Nama Penanggung Jawab'],['pilar','Pilar','s',['RELIGI Peduli','RELIGI Cerdas','RELIGI Harmoni','RELIGI Berbudaya','RELIGI Kreatif']],['region','Nama & lokasi kegiatan'],['fundUsed','Dana digunakan (Rp)','number']],photos:1,t:r=>`${r.data.region} — ${rp(r.data.fundUsed)}`,s:r=>`PJ: ${r.data.coordinator} • ${r.data.pilar}`}};
+function toast(m,e){const d=document.createElement('div');d.className='px-4 py-2 rounded-xl text-white text-sm shadow '+(e?'bg-rose-700':'bg-teal-800');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),4000)}
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Gagal');return j}
+function go(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));document.querySelectorAll('#nav button').forEach(b=>b.className='px-3 py-1.5 rounded-lg whitespace-nowrap '+(b.dataset.t===t?'bg-teal-500 text-slate-900 font-bold':'text-slate-300'));if(t==='map'){initMap();setTimeout(()=>{map.invalidateSize();drawMap()},50)}scrollTo(0,0)}
+function build(){
+ const tabs=[['home','Beranda'],['map','Peta Sebaran'],...Object.entries(K).map(([k,v])=>[k,v.tab])];
+ $('#nav').innerHTML=tabs.map(([t,l])=>`<button data-t="${t}" onclick="go('${t}')">${l}</button>`).join('');
+ Object.entries(K).forEach(([k,c])=>{
+  const sec=document.createElement('section');sec.id='t-'+k;sec.className='tab grid lg:grid-cols-2 gap-5';
+  sec.innerHTML=`<form class="card p-5 space-y-3" onsubmit="send(event,'${k}')"><h2 class="font-extrabold text-xl">${c.h}</h2>${k==='donation'?'<div id="rek" class="p-3 rounded-xl bg-slate-900 text-teal-200 text-sm font-mono"></div>':''}
+  ${c.f.map(([n,l,t,o])=>`<label class="block text-xs font-bold">${l}${t==='s'?`<select name="${n}" data-opt="${k}.${n}" class="inp">${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:t==='ta'?`<textarea name="${n}" rows="3" class="inp" required></textarea>`:`<input name="${n}" type="${t||'text'}" class="inp" required>`}</label>`).join('')}
+  ${c.photos?'<label class="block text-xs font-bold">Foto kegiatan (maks 4)<input type="file" accept="image/*" multiple onchange="photos(event)"></label><div id="pv" class="flex gap-2"></div>':''}
+  <div class="p-3 rounded-xl bg-slate-50 border space-y-2"><div class="flex flex-wrap gap-2"><button type="button" class="btn" onclick="gps('${k}')">📍 GPS Saya</button><button type="button" class="btn2" onclick="pick('${k}')">🗺 Pilih / Cari di Peta</button></div>
+  <div class="grid grid-cols-2 gap-2"><input name="lat" class="inp" placeholder="Latitude" readonly required><input name="lng" class="inp" placeholder="Longitude" readonly required></div><p class="text-[11px] text-slate-500" id="gs-${k}">Koordinat wajib. Titik harus dikunci agar tampil akurat di peta.</p></div>
+  <button class="btn w-full">Kirim</button></form><div class="card p-5"><h3 class="font-extrabold mb-3">Data Terverifikasi</h3><div id="l-${k}" class="space-y-2 max-h-[600px] overflow-y-auto"></div></div>`;
+  $('main').append(sec)});
+ $('#mapf').innerHTML=`<button class="btn" onclick="fl('all')">Semua</button>`+Object.entries(K).map(([k,c])=>`<button class="btn2" onclick="fl('${k}')" style="border-left:6px solid ${COL[k]}">${c.tab}</button>`).join('');
+ $('#pilar').innerHTML=['Peduli|Sosial, bedah rumah, dapur rakyat','Cerdas|Rumah belajar & beasiswa','Harmoni|Moderasi beragama & anti-hoaks','Berbudaya|Festival & kearifan lokal','Kreatif|UMKM & ekonomi kreatif'].map(x=>{const[a,b]=x.split('|');return`<div class="card p-4"><b class="text-teal-700">RELIGI ${a}</b><p class="text-xs text-slate-600 mt-1">${b}</p></div>`}).join('')}
+let mf='all';function fl(k){mf=k;drawMap()}
+function initMap(){if(map)return;map=L.map('map').setView([-2.5,118],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);lg=L.layerGroup().addTo(map)}
+function drawMap(){if(!map)return;lg.clearLayers();const pts=[];R.filter(r=>r.status==='approved'&&(mf==='all'||r.kind===mf)&&r.data.lat).forEach(r=>{const ll=[r.data.lat,r.data.lng];pts.push(ll);const ph=(r.data.photos||[])[0];L.circleMarker(ll,{radius:9,color:'#fff',weight:2,fillColor:COL[r.kind],fillOpacity:.95}).addTo(lg).bindPopup(`<b>${esc(K[r.kind].t(r))}</b><br>${esc(K[r.kind].s(r))}<br><small>${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</small>${ph?`<img src="${ph}" style="width:200px;margin-top:6px;border-radius:8px">`:''}<br><a target="_blank" href="https://www.google.com/maps?q=${ll}">Buka di Google Maps</a>`)});if(pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:14})}
+function render(){
+ const ap=R.filter(r=>r.status==='approved');
+ Object.keys(K).forEach(k=>{const l=ap.filter(r=>r.kind===k);$('#l-'+k).innerHTML=l.length?l.map(r=>`<div class="p-3 border rounded-xl"><b class="text-sm">${esc(K[k].t(r))}</b><p class="text-xs text-slate-600">${esc(K[k].s(r))}</p>${(r.data.photos||[]).map(p=>`<img src="${p}" class="inline-block h-20 mt-2 mr-1 rounded-lg">`).join('')}<button class="block text-xs text-teal-700 mt-1" onclick="viewOn(${r.data.lat},${r.data.lng})">📍 Lihat di peta</button></div>`).join(''):'<p class="text-xs text-slate-500">Belum ada data terverifikasi.</p>'});
+ const dana=ap.filter(r=>r.kind==='report').reduce((a,r)=>a+Number(r.data.fundUsed||0),0);
+ $('#stats').innerHTML=[['Kader',ap.filter(r=>r.kind==='member').length],['Kegiatan',ap.filter(r=>r.kind==='report').length],['Dana Terpakai',rp(dana)],['Titik di Peta',ap.filter(r=>r.data.lat).length]].map(([a,b])=>`<div class="card p-4"><p class="text-xs text-slate-500">${a}</p><p class="text-2xl font-extrabold text-teal-700">${b}</p></div>`).join('');
+ if(map)drawMap()}
+function viewOn(a,b){go('map');setTimeout(()=>map.setView([a,b],16),120)}
+function applySite(){const t=S.theme||{},r=document.documentElement.style;
+ [['--a',t.a],['--b',t.b],['--p',t.p],['--bg',t.bg],['--r',t.r]].forEach(([k,v])=>v&&r.setProperty(k,v));
+ $('#hero').style.backgroundImage=S.heroImg?`linear-gradient(135deg,rgba(15,23,42,.8),rgba(15,118,110,.75)),url(${S.heroImg})`:'';
+ if(S.logo){$('#logo').src=S.logo;$('#logo').classList.remove('hidden')}else $('#logo').classList.add('hidden');
+ Object.entries(S.texts||{}).forEach(([k,v])=>{const e=document.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v});
+ $('#rek').textContent=S.rekening||'Rekening belum diatur';
+ document.querySelectorAll('[data-opt]').forEach(s=>{const o=(S.options||{})[s.dataset.opt];if(o&&o.length){const v=s.value;s.innerHTML=o.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}})}
+async function load(){const j=await api('/api/data');R=j.records;S=j.settings||{};admin=j.admin;applySite();render();if(admin)showAdmin()}
+// ----- Lokasi akurat -----
+function gps(k){const s=$('#gs-'+k);if(!navigator.geolocation)return s.textContent='GPS tidak didukung.';s.textContent='Mengambil lokasi akurat…';
+ navigator.geolocation.getCurrentPosition(p=>{setLL(k,p.coords.latitude,p.coords.longitude);const a=Math.round(p.coords.accuracy);s.textContent=`Terkunci (akurasi ±${a} m).`+(a>100?' Akurasi rendah — sempurnakan lewat "Pilih di Peta".':'');if(a>100)pick(k,p.coords.latitude,p.coords.longitude)},e=>s.textContent='Izin lokasi ditolak — gunakan "Pilih / Cari di Peta".',{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+function setLL(k,a,b){const f=$('#t-'+k+' form');f.lat.value=(+a).toFixed(6);f.lng.value=(+b).toFixed(6)}
+let pm,pmk,pkK;function pick(k,a,b){pkK=k;$('#pk').classList.remove('hidden');const f=$('#t-'+k+' form');a=a||+f.lat.value||-6.9175;b=b||+f.lng.value||107.6191;
+ if(!pm){pm=L.map('pkmap');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(pm);pmk=L.marker([a,b],{draggable:true}).addTo(pm);pmk.on('dragend',pkU);pm.on('click',e=>{pmk.setLatLng(e.latlng);pkU()})}
+ setTimeout(()=>{pm.invalidateSize();pm.setView([a,b],f.lat.value||arguments[1]?17:12);pmk.setLatLng([a,b]);pkU()},80)}
+function pkU(){const p=pmk.getLatLng();$('#pkinfo').textContent=`${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`}
+async function pkSearch(){const q=$('#pkq').value.trim();if(!q)return;try{const r=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q='+encodeURIComponent(q))).json();if(!r[0])return toast('Alamat tidak ditemukan',1);pm.setView([r[0].lat,r[0].lon],16);pmk.setLatLng([r[0].lat,r[0].lon]);pkU()}catch{toast('Pencarian gagal',1)}}
+function pkOk(){const p=pmk.getLatLng();setLL(pkK,p.lat,p.lng);$('#gs-'+pkK).textContent='Titik dipilih manual di peta.';pkClose()}
+function pkClose(){$('#pk').classList.add('hidden')}
+// ----- Kirim data -----
+let PH=[];function img(file,max,q){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{let w=i.width,h=i.height,s=Math.min(1,max/Math.max(w,h));w*=s;h*=s;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);res(c.toDataURL('image/jpeg',q))};i.src=fr.result};fr.readAsDataURL(file)})}
+async function photos(e){PH=await Promise.all([...e.target.files].slice(0,4).map(f=>img(f,900,.7)));$('#pv').innerHTML=PH.map(p=>`<img src="${p}" class="h-16 rounded">`).join('')}
+async function send(e,k){e.preventDefault();const f=e.target,d={};K[k].f.forEach(([n,,t])=>d[n]=t==='number'?+f[n].value:f[n].value.trim());d.lat=f.lat.value;d.lng=f.lng.value;if(k==='report')d.photos=PH;if(k==='report')d.kta=d.kta.toUpperCase();
+ try{const j=await api('/api/submit',{kind:k,data:d});toast(`Terkirim! Kode: ${j.code} — menunggu persetujuan admin.`);f.reset();PH=[];if($('#pv'))$('#pv').innerHTML=''}catch(x){toast(x.message,1)}}
+// ----- Admin -----
+function openAdmin(){$('#adm').classList.remove('hidden');if(admin)showAdmin()}
+async function login(){try{await api('/api/admin?action=login',{password:$('#a-pw').value});admin=true;await load()}catch(x){toast(x.message,1)}}
+async function logout(){await api('/api/admin?action=logout',{});admin=false;location.reload()}
+function showAdmin(){$('#a-login').classList.add('hidden');$('#a-work').classList.remove('hidden');const t=S.theme||{};$('#c-a').value=t.a||'#0f172a';$('#c-b').value=t.b||'#0f766e';$('#c-p').value=t.p||'#0f766e';$('#c-bg').value=t.bg||'#f8fafc';$('#c-r').value=t.r||'1rem';$('#c-rek').value=S.rekening||'';atab('mod');modList()}
+function atab(t){['mod','look','opt'].forEach(x=>$('#a-'+x).classList.toggle('hidden',x!==t));if(t==='opt')optEd();if(t==='mod')modList()}
+function modList(){$('#mk').innerHTML=Object.keys(K).map(k=>`<button class="${k===modKind?'btn':'btn2'}" onclick="modKind='${k}';modList()">${K[k].tab} (${R.filter(r=>r.kind===k).length})</button>`).join('');
+ $('#ml').innerHTML=R.filter(r=>r.kind===modKind).map(r=>`<div class="p-3 border rounded-xl flex justify-between gap-2"><div class="text-xs"><b>${esc(K[r.kind].t(r))}</b> <span class="px-2 rounded-full ${r.status==='approved'?'bg-emerald-100':'bg-amber-100'}">${r.status==='approved'?'Disetujui':'Menunggu'}</span><br>${esc(K[r.kind].s(r))}<br>${r.data.phone?'WA: '+esc(r.data.phone)+' • ':''}GPS ${r.data.lat}, ${r.data.lng}</div><div class="flex gap-1 shrink-0">${r.status!=='approved'?`<button class="btn" onclick="act('approve',${r.id})">✓</button>`:''}<button class="btn" style="background:#e11d48" onclick="act('delete',${r.id})">🗑</button></div></div>`).join('')||'<p class="text-xs">Kosong.</p>'}
+async function act(a,id){if(a==='delete'&&!confirm('Hapus data ini?'))return;await api('/api/admin?action='+a,{id});await load();modList()}
+async function saveSite(){S.theme={a:$('#c-a').value,b:$('#c-b').value,p:$('#c-p').value,bg:$('#c-bg').value,r:$('#c-r').value};S.rekening=$('#c-rek').value;grabTexts();try{await api('/api/admin?action=settings',{settings:S});applySite();toast('Tampilan & redaksi dipublikasikan.')}catch(x){toast(x.message,1)}}
+function grabTexts(){S.texts=S.texts||{};document.querySelectorAll('[data-k]').forEach(e=>S.texts[e.dataset.k]=e.textContent.trim())}
+async function upImg(e,k,m){S[k]=await img(e.target.files[0],m,.85);applySite();toast('Gambar dimuat — klik Simpan & Publikasikan.')}
+function toggleEdit(){editing=!editing;document.body.classList.toggle('edit',editing);document.querySelectorAll('[data-k]').forEach(e=>e.contentEditable=editing);$('#ebtn').textContent=editing?'Matikan Edit Teks':'Aktifkan Edit Teks Langsung di Halaman';if(editing){$('#adm').classList.add('hidden');toast('Klik teks bergaris biru untuk mengedit, lalu buka Super Admin → Simpan.')}}
+function optEd(){$('#optg').innerHTML=[...document.querySelectorAll('[data-opt]')].filter((s,i,a)=>a.findIndex(x=>x.dataset.opt===s.dataset.opt)===i).map(s=>`<label class="block font-bold">${s.dataset.opt}<textarea data-o="${s.dataset.opt}" rows="4" class="inp">${[...s.options].map(o=>esc(o.text)).join('\n')}</textarea></label>`).join('')}
+async function saveOpts(){S.options={};document.querySelectorAll('[data-o]').forEach(t=>S.options[t.dataset.o]=t.value.split('\n').map(x=>x.trim()).filter(Boolean));try{await api('/api/admin?action=settings',{settings:S});applySite();toast('Dropdown tersimpan.')}catch(x){toast(x.message,1)}}
+build();go('home');load();
+</script></body></html>
