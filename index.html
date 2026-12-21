@@ -126,6 +126,91 @@
             max-width: 100%;
             overflow-x: hidden;
         }
+        /* ====== ANIMASI & TRANSISI (tambahan) ====== */
+        html { scroll-behavior: smooth; }
+
+        /* Bilah progres scroll */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+            transform-origin: 0 50%; transform: scaleX(0);
+            background: linear-gradient(90deg, #2dd4bf, #38bdf8, #2dd4bf);
+            background-size: 200% 100%;
+            animation: shimmerBar 3s linear infinite;
+            z-index: 60; pointer-events: none;
+        }
+        @keyframes shimmerBar { to { background-position: -200% 0; } }
+
+        /* Header masuk dari atas + bayangan saat scroll */
+        header.sticky { animation: headerDrop .7s cubic-bezier(.16,1,.3,1) both; transition: box-shadow .3s ease, background-color .3s ease; }
+        header.sticky.is-scrolled { box-shadow: 0 10px 30px -10px rgba(2,6,23,.55); }
+        @keyframes headerDrop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+
+        /* Transisi pindah tab: fade + geser + blur halus */
+        .tab-panel.active { animation: tabEnter .55s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes tabEnter {
+            from { opacity: 0; transform: translateY(18px) scale(.992); filter: blur(6px); }
+            to   { opacity: 1; transform: none; filter: blur(0); }
+        }
+
+        /* Kartu muncul bertahap saat di-scroll (memakai properti translate agar tidak bentrok dengan hover) */
+        .rv.custom-card {
+            opacity: 0; translate: 0 26px;
+            transition: opacity .7s ease var(--rv-delay, 0ms), translate .7s cubic-bezier(.16,1,.3,1) var(--rv-delay, 0ms),
+                        transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease, border-color .22s ease;
+        }
+        .rv.custom-card.rv-in { opacity: 1; translate: 0 0; }
+
+        /* Hover kartu lebih hidup */
+        .custom-card:hover { box-shadow: 0 18px 36px -14px rgba(15,23,42,.18); }
+
+        /* Hero: masuk bertahap, gradien bergerak, blob melayang */
+        .dynamic-hero { background-size: 160% 160%; animation: heroShift 14s ease-in-out infinite alternate; }
+        @keyframes heroShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+        .tab-panel.active .dynamic-hero .max-w-4xl > * { animation: riseIn .8s cubic-bezier(.16,1,.3,1) both; }
+        .tab-panel.active .dynamic-hero .max-w-4xl > *:nth-child(1) { animation-delay: .10s; }
+        .tab-panel.active .dynamic-hero .max-w-4xl > *:nth-child(2) { animation-delay: .20s; }
+        .tab-panel.active .dynamic-hero .max-w-4xl > *:nth-child(3) { animation-delay: .30s; }
+        .tab-panel.active .dynamic-hero .max-w-4xl > *:nth-child(4) { animation-delay: .40s; }
+        .tab-panel.active .dynamic-hero .max-w-4xl > *:nth-child(5) { animation-delay: .50s; }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+        .dynamic-hero > .blur-3xl { animation: floatBlob 9s ease-in-out infinite alternate; }
+        .dynamic-hero > .blur-3xl:nth-of-type(2) { animation-duration: 12s; animation-direction: alternate-reverse; }
+        @keyframes floatBlob { from { transform: translate(0,0) scale(1); } to { transform: translate(-28px, 22px) scale(1.12); } }
+
+        /* Tombol: efek angkat & tekan */
+        button:not(:disabled) { transition: transform .18s cubic-bezier(.16,1,.3,1), box-shadow .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease; }
+        button:not(:disabled):hover { transform: translateY(-1px); }
+        button:not(:disabled):active { transform: translateY(0) scale(.97); }
+        .tab-btn:hover { transform: translateY(-1px); }
+
+        /* Efek riak saat klik */
+        .ripple-host { position: relative; overflow: hidden; }
+        .ripple-dot {
+            position: absolute; border-radius: 9999px; pointer-events: none;
+            background: rgba(255,255,255,.4); transform: scale(0);
+            animation: rippleOut .6s ease-out forwards;
+        }
+        @keyframes rippleOut { to { transform: scale(1); opacity: 0; } }
+
+        /* Notifikasi toast: slide-in */
+        #toast-container > div { animation: toastIn .45s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(28px) scale(.96); } to { opacity: 1; transform: none; } }
+
+        /* Modal: latar fade, panel zoom halus */
+        #super-admin-modal:not(.hidden) { animation: fadeOnly .25s ease both; }
+        #super-admin-modal:not(.hidden) > div { animation: modalPop .4s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalPop { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: none; } }
+
+        /* Elemen yang baru ditampilkan (kotak login, hasil, dll.) */
+        .anim-pop-in { animation: modalPop .4s cubic-bezier(.16,1,.3,1) both; }
+
+        /* Hormati pengaturan "kurangi gerakan" */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            .rv.custom-card { opacity: 1 !important; translate: 0 0 !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2964,5 +3049,102 @@
             }, 400);
         });
 	</script>
+<script>
+/* ====== ANIMASI & TRANSISI (tambahan) ====== */
+(function () {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Bilah progres scroll + bayangan header */
+    var bar = document.createElement('div');
+    bar.id = 'scroll-progress';
+    document.body.appendChild(bar);
+    var ticking = false;
+    function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+            var h = document.documentElement;
+            var max = h.scrollHeight - h.clientHeight;
+            bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
+            var hd = document.querySelector('header.sticky');
+            if (hd) hd.classList.toggle('is-scrolled', h.scrollTop > 8);
+            ticking = false;
+        });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* Kartu muncul bertahap saat masuk layar */
+    var io = ('IntersectionObserver' in window && !reduce) ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('rv-in'); io.unobserve(en.target); }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }) : null;
+
+    function prepReveal(panel) {
+        if (!io || !panel) return;
+        var cards = panel.querySelectorAll('.custom-card');
+        var i = 0;
+        cards.forEach(function (c) {
+            if (c.classList.contains('rv-done')) return;
+            c.classList.add('rv', 'rv-done');
+            c.classList.remove('rv-in');
+            c.style.setProperty('--rv-delay', Math.min(i, 6) * 70 + 'ms');
+            i++;
+            io.observe(c);
+        });
+        /* Pengaman: tampilkan semua jika observer tidak jalan */
+        setTimeout(function () {
+            panel.querySelectorAll('.rv:not(.rv-in)').forEach(function (c) {
+                var r = c.getBoundingClientRect();
+                if (r.top < innerHeight && r.bottom > 0) c.classList.add('rv-in');
+            });
+        }, 900);
+    }
+
+    /* Bungkus switchTab agar kartu di tab baru ikut beranimasi */
+    if (typeof window.switchTab === 'function') {
+        var orig = window.switchTab;
+        window.switchTab = function (tabId) {
+            var r = orig.apply(this, arguments);
+            prepReveal(document.getElementById('tab-' + tabId));
+            return r;
+        };
+    }
+    prepReveal(document.querySelector('.tab-panel.active'));
+
+    /* Efek riak pada tombol */
+    if (!reduce) {
+        document.addEventListener('pointerdown', function (e) {
+            var b = e.target.closest && e.target.closest('button');
+            if (!b || b.disabled || b.classList.contains('tab-btn')) return;
+            var cs = getComputedStyle(b);
+            if (cs.position === 'static') b.style.position = 'relative';
+            b.classList.add('ripple-host');
+            var r = b.getBoundingClientRect();
+            var d = Math.max(r.width, r.height) * 2;
+            var dot = document.createElement('span');
+            dot.className = 'ripple-dot';
+            dot.style.width = dot.style.height = d + 'px';
+            dot.style.left = (e.clientX - r.left - d / 2) + 'px';
+            dot.style.top = (e.clientY - r.top - d / 2) + 'px';
+            b.appendChild(dot);
+            setTimeout(function () { dot.remove(); }, 650);
+        }, { passive: true });
+    }
+
+    /* Animasi saat kotak login/panel admin dibuka (class "hidden" dilepas) */
+    new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            var el = m.target;
+            if (m.attributeName === 'class' && el.id && el.id !== 'super-admin-modal' &&
+                /login|workspace|box/.test(el.id) && m.oldValue && /\bhidden\b/.test(m.oldValue) &&
+                !el.classList.contains('hidden')) {
+                el.classList.remove('anim-pop-in'); void el.offsetWidth; el.classList.add('anim-pop-in');
+            }
+        });
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+})();
+</script>
 </body>
 </html>
