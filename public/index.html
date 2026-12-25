@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal Resmi RELIGI | Relawan Inspirasi Generasi Indonesia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<link rel="stylesheet" href="/style.css"></head>
+<body>
+<div id="toast" class="fixed top-3 right-3 z-[9999] space-y-2"></div>
+<header class="sticky top-0 z-[1000] bg-slate-900 text-white shadow">
+<div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+<img id="logo" class="h-10 hidden rounded" alt="">
+<div><b data-k="brand" class="text-lg">RELIGI</b><div data-k="tag" class="text-xs text-slate-300">Relawan Inspirasi Generasi Indonesia • Religius • Nasionalis • Inspiratif</div></div><div class="ml-auto text-right"><div id="hp" class="text-xs text-sky-300 mb-1">0/6 Modul Selesai</div><button class="btn" onclick="go('member')">Gabung / KTA</button></div></div>
+<nav id="nav" class="max-w-6xl mx-auto px-4 pb-2 flex gap-1 overflow-x-auto text-sm"></nav></header>
+<main class="max-w-6xl mx-auto px-4 py-6">
+<section id="t-home" class="tab on space-y-6">
+<div id="hero" class="hero text-white p-8 sm:p-12 space-y-3">
+<div class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">STRATEGI GERAKAN 2026–2029 • MENUJU INDONESIA EMAS 2045</div>
+<h1 data-k="h1" class="text-3xl sm:text-5xl font-extrabold">Selamat Datang, Sobat Religi!</h1>
+<p data-k="h2" class="text-lg italic text-teal-100">"Dari relawan menjadi gerakan: pemuda yang melayani, belajar, dan memimpin dari kampungnya sendiri menuju Indonesia Emas 2045."</p>
+<p data-k="h3" class="text-slate-200 max-w-3xl">RELIGI (Relawan Inspirasi Generasi Indonesia) adalah wadah kolaborasi masyarakat, perusahaan, pengusaha, dan generasi muda aktif yang religius, nasionalis, kreatif, dan inspiratif. Masyarakat adalah subjek pembangunan, bukan objek.</p>
+<div class="flex flex-wrap gap-2 pt-2"><button class="btn" onclick="go('acad')">Mulai Belajar Materi</button><button class="btn" onclick="go('member')">Pendaftaran Kader & KTA</button><button class="btn2" onclick="go('sim')">Tantangan Simulasi</button></div>
+<div class="pt-4 mt-3 border-t border-white/20 space-y-2"><p class="text-[11px] font-bold uppercase tracking-widest text-teal-200">Jalur Kolaborasi</p><div class="grid md:grid-cols-3 gap-2"><button class="btn2 text-left" onclick="go('partner')">Mitra Korporasi — Kalkulator & Sinergi CSR →</button><button class="btn2 text-left" onclick="go('donation')">Pengusaha & Publik — Donasi & Kuitansi HD →</button><button class="btn2 text-left" onclick="go('member')">Kaum Milenial & Gen-Z — Gabung Kader & KTA Digital →</button></div></div></div>
+<div id="hx" class="space-y-6"></div>
+</section>
+<section id="t-map" class="tab space-y-3">
+<div><span class="text-xs font-bold uppercase text-teal-700">Pemetaan Geospasial Real-Time</span><h2 class="text-2xl font-extrabold">Sebaran Pengurus, Kader, dan Simpul Relawan RELIGI</h2><p class="text-sm text-slate-600">Menampilkan titik koordinat GPS & wilayah dari pendaftaran Pengurus/Kader, Layanan Pengaduan Warga, Input Koordinator Simpul, Donatur Perorangan, dan Mitra Perusahaan CSR.</p></div>
+<div class="flex flex-wrap gap-2 text-xs font-bold"><span class="btn2">Pengurus/Kader: <span id="mc1">0</span></span><span class="btn2">Aduan: <span id="mc2">0</span></span><span class="btn2">Koordinator: <span id="mc3">0</span></span><span class="btn2">Donatur & CSR: <span id="mc4">0</span></span></div>
+<div class="flex flex-wrap gap-2" id="mapf"></div>
+<div class="grid lg:grid-cols-12 gap-5"><div class="lg:col-span-7 space-y-3"><div class="card overflow-hidden"><div id="map" style="height:480px"></div></div><div class="card p-4 flex flex-wrap justify-between items-center gap-3"><div><p class="text-xs font-bold uppercase text-teal-700">Titik Terpilih</p><p id="mst" class="text-sm font-bold">Simpul Pusat Bandung, Jawa Barat</p><p id="msc" class="text-xs font-mono">Koordinat: -6.917500, 107.619100</p></div><a id="msl" target="_blank" rel="noopener" class="btn" href="https://www.google.com/maps?q=-6.9175,107.6191">Buka di Google Maps</a></div></div><div class="lg:col-span-5 space-y-3"><h3 class="text-sm font-extrabold uppercase tracking-wider">Direktori Titik GPS Terdaftar</h3><div id="mdir" class="space-y-2 max-h-[560px] overflow-y-auto"></div></div></div></section>
+</main>
+<footer class="bg-slate-900 text-slate-300 text-xs"><div class="max-w-6xl mx-auto px-4 py-5 flex justify-between items-center"><div><b data-k="foot">Yayasan Relawan Inspirasi Generasi Indonesia (RELIGI)</b><p data-k="foot2" class="text-slate-400">Religius • Nasionalis • Kreatif • Inspiratif • Menuju Indonesia Emas 2045</p></div><div class="flex flex-wrap gap-2"><button class="btn2" onclick="openCoord()">🔑 Login Koordinator (Input LPJ)</button><button class="btn bg-amber-500 text-slate-900" style="background:#f59e0b;color:#0f172a" onclick="openAdmin()">⚙ Super Admin</button></div></div></footer>
+<div id="cm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-2xl mx-auto card modal p-5 space-y-4 my-4"><div class="flex justify-between"><h2 class="font-extrabold text-lg">Input LPJ — Koordinator / Super Admin</h2><button class="btn2" onclick="$('#cm').classList.add('hidden')">Tutup ✕</button></div><div id="cm-login" class="max-w-sm mx-auto space-y-3"><input id="cu-n" class="inp" placeholder="Username koordinator"><input id="cu-p" type="password" class="inp" placeholder="Password"><button class="btn w-full" onclick="clogin()">Masuk</button><p class="text-[11px] text-slate-500">Akun koordinator dibuat oleh Super Admin. Super Admin yang sudah login langsung dapat mengisi.</p></div><div id="cm-work" class="hidden space-y-3"><div class="flex justify-between items-center text-xs"><span id="cm-who" class="font-bold text-sky-300"></span><button id="cm-out" class="btn2" onclick="clogout()">Keluar</button></div><div id="cmf"></div></div></div></div>
+
+<div id="pk" class="fixed inset-0 z-[3000] hidden bg-black/60 p-3"><div class="max-w-3xl mx-auto card modal p-4 space-y-2">
+<div class="flex gap-2"><input id="pkq" class="inp" placeholder="Cari alamat / desa / kecamatan…"><button class="btn" onclick="pkSearch()">Cari</button></div>
+<p class="text-xs text-slate-600">Klik peta atau geser pin untuk menentukan titik yang tepat. <b id="pkinfo"></b></p>
+<div id="pkmap" style="height:380px" class="rounded-xl"></div>
+<div class="flex justify-end gap-2"><button class="btn2" onclick="pkClose()">Batal</button><button class="btn" onclick="pkOk()">Pakai Titik Ini</button></div></div></div>
+
+<div id="adm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-4xl mx-auto card modal p-5 space-y-4 my-4">
+<div class="flex justify-between"><h2 class="font-extrabold text-lg">Super Admin</h2><button class="btn2" onclick="$('#adm').classList.add('hidden')">Tutup ✕</button></div>
+<div id="a-login" class="max-w-sm mx-auto space-y-3"><input id="a-pw" type="password" class="inp" placeholder="Password Super Admin"><button class="btn w-full" onclick="login()">Masuk</button></div>
+<div id="a-work" class="hidden space-y-4">
+<div class="flex gap-2 flex-wrap"><button class="btn" onclick="atab('mod')">Verifikasi Data</button><button class="btn2" onclick="atab('look')">Tampilan & Redaksi</button><button class="btn2" onclick="atab('opt')">Dropdown</button><button class="btn2" onclick="atab('coord')">Koordinator LPJ</button><button class="btn2" onclick="openCoord()">Input LPJ</button><button class="btn2" onclick="logout()">Keluar</button></div>
+<div id="a-mod"><div id="mk" class="flex gap-1 flex-wrap mb-2"></div><div id="ml" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
+<div id="a-look" class="hidden space-y-3 text-xs">
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<label>Hero awal<input id="c-a" type="color" class="w-full h-9"></label><label>Hero akhir<input id="c-b" type="color" class="w-full h-9"></label>
+<label>Warna aksen<input id="c-p" type="color" class="w-full h-9"></label><label>Latar<input id="c-bg" type="color" class="w-full h-9"></label></div>
+<label class="block">Sudut kartu<select id="c-r" class="inp"><option value=".5rem">Tegas</option><option value="1rem">Standar</option><option value="1.5rem">Lembut</option></select></label>
+<label class="block">Logo<input type="file" accept="image/*" onchange="upImg(event,'logo',300)"></label>
+<label class="block">Foto banner beranda<input type="file" accept="image/*" onchange="upImg(event,'heroImg',1000)"></label>
+<label class="block">Rekening donasi<input id="c-rek" class="inp" placeholder="Bank — no rekening a.n. …"></label>
+<button class="btn2" id="ebtn" onclick="toggleEdit()">Aktifkan Edit Teks Langsung di Halaman</button>
+<button class="btn" onclick="saveSite()">Simpan & Publikasikan</button></div>
+<div id="a-coord" class="hidden space-y-3 text-xs"><p>Buat akun koordinator untuk mengisi LPJ (username huruf/angka, password min. 8 karakter). Isi ulang username yang sama untuk reset password.</p><div class="grid sm:grid-cols-3 gap-2"><input id="n-u" class="inp" placeholder="Username"><input id="n-p" class="inp" placeholder="Password"><button class="btn" onclick="addCoord()">Tambah / Reset</button></div><div id="cl2" class="space-y-2"></div></div>
+<div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
+</div></div></div>
+
+<script src="/app.js"></script>
+<script src="/anim.js"></script>
+<script src="/fx3.js"></script>
+</body></html>
