@@ -91,7 +91,7 @@ function viewOn(a,b){go('map');setTimeout(()=>map.setView([a,b],16),120)}
 function applySite(){const t=S.theme||{},r=document.documentElement.style;
  [['--a',t.a],['--b',t.b],['--p',t.p],['--bg',t.bg],['--r',t.r]].forEach(([k,v])=>v&&r.setProperty(k,v));
  $('#hero').style.backgroundImage=S.heroImg?`linear-gradient(135deg,rgba(15,23,42,.8),rgba(15,118,110,.75)),url(${S.heroImg})`:'';
- if(S.logo){$('#logo').src=S.logo;$('#logo').classList.remove('hidden')}else $('#logo').classList.add('hidden');
+ if(S.logo){$('#logo').src=S.logo;$('#logo').classList.remove('hidden');if($('#brand-text'))$('#brand-text').classList.add('hidden')}else{$('#logo').classList.add('hidden');if($('#brand-text'))$('#brand-text').classList.remove('hidden')}
  Object.entries(S.texts||{}).forEach(([k,v])=>{const e=document.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v});
  $('#rek').innerHTML=(S.rekening||'Rekening Resmi RELIGI — Bank BCA 2790436591 a.n. Yayasan Relawan Inspirasi Generasi Indonesia')+' <button type="button" class="btn2 ml-2" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'2790436591\');toast(\'No. rekening 2790436591 disalin\')">Salin No. Rekening</button>';
  document.querySelectorAll('[data-opt]').forEach(s=>{const o=(S.options||{})[s.dataset.opt];if(o&&o.length){const v=s.value;s.innerHTML=o.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}})}
