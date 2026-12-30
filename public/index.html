@@ -37,36 +37,55 @@
       <p data-k="foot2" class="text-slate-400">Religius • Nasionalis • Kreatif • Inspiratif • Menuju Indonesia Emas 2045</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button class="btn2" onclick="openCoord()">🔑 Login Koordinator (LPJ)</button>
-      <button class="btn2" onclick="openMedia()">📰 Koordinator Media</button>
-      <button class="btn2" onclick="openMarket()">🛍 Input Pasar (Kader)</button>
-      <button class="btn bg-amber-500 text-slate-900" style="background:#f59e0b;color:#0f172a" onclick="openAdmin()">⚙ Super Admin</button>
+      <button class="btn2" onclick="openCoord()">🔑 Login Portal (LPJ / Media / Pasar)</button>
+      <button class="btn" style="background:#f59e0b;color:#0f172a" onclick="openAdmin()">⚙ Super Admin</button>
     </div>
   </div>
 </footer>
 
-<!-- Modal Koordinator LPJ -->
-<div id="cm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-2xl mx-auto card modal p-5 space-y-4 my-4"><div class="flex justify-between"><h2 class="font-extrabold text-lg">Input LPJ — Koordinator / Super Admin</h2><button class="btn2" onclick="$('#cm').classList.add('hidden')">Tutup ✕</button></div><div id="cm-login" class="max-w-sm mx-auto space-y-3"><input id="cu-n" class="inp" placeholder="Username koordinator"><input id="cu-p" type="password" class="inp" placeholder="Password"><button class="btn w-full" onclick="clogin()">Masuk</button><p class="text-[11px] text-slate-500">Akun koordinator dibuat oleh Super Admin. Super Admin yang sudah login langsung dapat mengisi.</p></div><div id="cm-work" class="hidden space-y-3"><div class="flex justify-between items-center text-xs"><span id="cm-who" class="font-bold text-sky-300"></span><button id="cm-out" class="btn2" onclick="clogout()">Keluar</button></div><div id="cmf"></div></div></div></div>
+<div id="cm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3">
+  <div class="max-w-2xl mx-auto card modal p-5 space-y-4 my-4">
+    <div class="flex justify-between items-center">
+      <h2 class="font-extrabold text-lg">Portal Terpadu — LPJ, Media & Marketplace</h2>
+      <button class="btn2" onclick="$('#cm').classList.add('hidden')">Tutup ✕</button>
+    </div>
+    <div id="cm-login" class="max-w-sm mx-auto space-y-3">
+      <input id="cu-n" class="inp" placeholder="Username Koordinator (LPJ / Media)">
+      <input id="cu-p" type="password" class="inp" placeholder="Password">
+      <button class="btn w-full" onclick="clogin()">Masuk sebagai Koordinator</button>
+      <div class="border-t border-white/15 pt-3 text-center space-y-2">
+        <p class="text-[11px] text-slate-400">Punya KTA Kader aktif dan ingin berjualan di Marketplace?</p>
+        <button class="btn2 w-full" onclick="openKaderMarket()">🛍 Input Produk Marketplace (Pakai KTA)</button>
+      </div>
+    </div>
+    <div id="cm-work" class="hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+        <span id="cm-who" class="font-bold text-sky-300"></span>
+        <button id="cm-out" class="btn2" onclick="clogout()">Keluar</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" id="bt-cm-report" onclick="cmTab('report')">📝 Input LPJ</button>
+        <button class="btn2" id="bt-cm-news" onclick="cmTab('news')">📰 Input Berita</button>
+        <button class="btn2" id="bt-cm-market" onclick="cmTab('market')">🛍 Input Marketplace</button>
+      </div>
+      <div id="cmf-report"></div>
+      <div id="cmf-news" class="hidden"></div>
+      <div id="cmf-market" class="hidden"></div>
+    </div>
+  </div>
+</div>
 
-<!-- Modal Koordinator Media -->
-<div id="mm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-2xl mx-auto card modal p-5 space-y-4 my-4"><div class="flex justify-between"><h2 class="font-extrabold text-lg">Input Berita — Koordinator Media / Admin</h2><button class="btn2" onclick="$('#mm').classList.add('hidden')">Tutup ✕</button></div><div id="mm-login" class="max-w-sm mx-auto space-y-3"><input id="mu-n" class="inp" placeholder="Username koordinator"><input id="mu-p" type="password" class="inp" placeholder="Password"><button class="btn w-full" onclick="mlogin()">Masuk</button><p class="text-[11px] text-slate-500">Akun koordinator dibuat oleh Super Admin. Super Admin yang sudah login langsung dapat mengisi.</p></div><div id="mm-work" class="hidden space-y-3"><div class="flex justify-between items-center text-xs"><span id="mm-who" class="font-bold text-sky-300"></span><button id="mm-out" class="btn2" onclick="clogout()">Keluar</button></div><div id="mmf"></div></div></div></div>
-
-<!-- Modal Input Pasar (Khusus Kader) -->
-<div id="mk-m" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-2xl mx-auto card modal p-5 space-y-4 my-4"><div class="flex justify-between"><h2 class="font-extrabold text-lg">Input Produk Pasar Religi (Khusus Kader)</h2><button class="btn2" onclick="$('#mk-m').classList.add('hidden')">Tutup ✕</button></div><div id="mkf"></div></div></div>
-
-<!-- Modal Picker Peta -->
 <div id="pk" class="fixed inset-0 z-[3000] hidden bg-black/60 p-3"><div class="max-w-3xl mx-auto card modal p-4 space-y-2">
 <div class="flex gap-2"><input id="pkq" class="inp" placeholder="Cari alamat / desa / kecamatan…"><button class="btn" onclick="pkSearch()">Cari</button></div>
 <p class="text-xs text-slate-600">Klik peta atau geser pin untuk menentukan titik yang tepat. <b id="pkinfo"></b></p>
 <div id="pkmap" style="height:380px" class="rounded-xl"></div>
 <div class="flex justify-end gap-2"><button class="btn2" onclick="pkClose()">Batal</button><button class="btn" onclick="pkOk()">Pakai Titik Ini</button></div></div></div>
 
-<!-- Modal Super Admin -->
 <div id="adm" class="fixed inset-0 z-[3000] hidden bg-black/60 overflow-y-auto p-3"><div class="max-w-4xl mx-auto card modal p-5 space-y-4 my-4">
 <div class="flex justify-between"><h2 class="font-extrabold text-lg">Super Admin</h2><button class="btn2" onclick="$('#adm').classList.add('hidden')">Tutup ✕</button></div>
 <div id="a-login" class="max-w-sm mx-auto space-y-3"><input id="a-pw" type="password" class="inp" placeholder="Password Super Admin"><button class="btn w-full" onclick="login()">Masuk</button></div>
 <div id="a-work" class="hidden space-y-4">
-<div class="flex gap-2 flex-wrap"><button class="btn" onclick="atab('mod')">Verifikasi Data</button><button class="btn2" onclick="atab('look')">Tampilan & Redaksi</button><button class="btn2" onclick="atab('opt')">Dropdown</button><button class="btn2" onclick="atab('coord')">Koordinator</button><button class="btn2" onclick="openCoord()">Input LPJ</button><button class="btn2" onclick="openMedia()">Input Berita</button><button class="btn2" onclick="logout()">Keluar</button></div>
+<div class="flex gap-2 flex-wrap"><button class="btn" onclick="atab('mod')">Verifikasi Data</button><button class="btn2" onclick="atab('look')">Tampilan & Redaksi</button><button class="btn2" onclick="atab('opt')">Dropdown</button><button class="btn2" onclick="atab('coord')">Koordinator LPJ</button><button class="btn2" onclick="openCoord()">Input LPJ / Media</button><button class="btn2" onclick="logout()">Keluar</button></div>
 <div id="a-mod"><div id="mk" class="flex gap-1 flex-wrap mb-2"></div><div id="ml" class="space-y-2 max-h-96 overflow-y-auto"></div></div>
 <div id="a-look" class="hidden space-y-3 text-xs">
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -78,7 +97,7 @@
 <label class="block">Rekening donasi<input id="c-rek" class="inp" placeholder="Bank — no rekening a.n. …"></label>
 <button class="btn2" id="ebtn" onclick="toggleEdit()">Aktifkan Edit Teks Langsung di Halaman</button>
 <button class="btn" onclick="saveSite()">Simpan & Publikasikan</button></div>
-<div id="a-coord" class="hidden space-y-3 text-xs"><p>Buat akun koordinator untuk mengisi LPJ & Berita Media (username huruf/angka, password min. 8 karakter). Isi ulang username yang sama untuk reset password.</p><div class="grid sm:grid-cols-3 gap-2"><input id="n-u" class="inp" placeholder="Username"><input id="n-p" class="inp" placeholder="Password"><button class="btn" onclick="addCoord()">Tambah / Reset</button></div><div id="cl2" class="space-y-2"></div></div>
+<div id="a-coord" class="hidden space-y-3 text-xs"><p>Buat akun koordinator untuk mengisi LPJ / Berita (username huruf/angka, password min. 8 karakter). Isi ulang username yang sama untuk reset password.</p><div class="grid sm:grid-cols-3 gap-2"><input id="n-u" class="inp" placeholder="Username"><input id="n-p" class="inp" placeholder="Password"><button class="btn" onclick="addCoord()">Tambah / Reset</button></div><div id="cl2" class="space-y-2"></div></div>
 <div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
 </div></div></div>
 
