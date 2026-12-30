@@ -14,10 +14,21 @@ market:{tab:'Marketplace',e:'Ekonomi Kreatif Kader RELIGI',ng:1,h:'Pasang Produk
 };
 function toast(m,e){const d=document.createElement('div');d.className='px-4 py-2 rounded-xl text-white text-sm shadow '+(e?'bg-rose-700':'bg-teal-800');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),4000)}
 async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Gagal');return j}
-function go(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));document.querySelectorAll('#nav button').forEach(b=>b.className='px-3 py-1.5 rounded-lg whitespace-nowrap '+(b.dataset.t===t?'bg-sky-400 text-slate-900 font-bold':'text-slate-300'));if(t==='map'){initMap();setTimeout(()=>{map.invalidateSize();drawMap()},50)}scrollTo(0,0)}
+function go(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));document.querySelectorAll('#nav button[data-t]').forEach(b=>{const isSub=b.classList.contains('nav-sub');if(isSub){b.className='nav-sub text-left w-full px-3 py-1.5 rounded-lg text-xs '+(b.dataset.t===t?'bg-sky-400 text-slate-900 font-bold':'text-slate-200 hover:bg-sky-400 hover:text-slate-900')}else{b.className='px-3 py-1.5 rounded-lg whitespace-nowrap '+(b.dataset.t===t?'bg-sky-400 text-slate-900 font-bold':'text-slate-300')}});if(t==='map'){initMap();setTimeout(()=>{map.invalidateSize();drawMap()},50)}scrollTo(0,0)}
 function build(){
- buildStatic();const tabs=[['home','Beranda'],['hist','Sejarah & Tokoh'],['acad','Akademi & Modul'],['sim','Simulasi & Kuis'],['map','Peta Sebaran GPS'],['news','Berita'],['market','Marketplace'],['aid','Layanan Kader'],['complaint','Pengaduan Warga'],['donation','Donasi Publik'],['partner','Kemitraan CSR'],['report','Realisasi & LPJ'],['member','Gabung Kader']];
- $('#nav').innerHTML=tabs.map(([t,l])=>`<button data-t="${t}" onclick="go('${t}')">${l}</button>`).join('');
+ buildStatic();
+ const navGroups=[
+  {label:'Beranda',t:'home'},
+  {label:'Profil & Edukasi',items:[['hist','Sejarah & Tokoh'],['acad','Akademi & Modul'],['sim','Simulasi & Kuis']]},
+  {label:'Media & Pasar',items:[['news','Berita'],['market','Marketplace']]},
+  {label:'Program & Peta',items:[['map','Peta Sebaran GPS'],['report','Realisasi & LPJ']]},
+  {label:'Kolaborasi',items:[['donation','Donasi Publik'],['partner','Kemitraan CSR'],['complaint','Pengaduan Warga']]},
+  {label:'Kader',items:[['member','Gabung Kader & KTA'],['aid','Layanan Kader']]}
+ ];
+ $('#nav').innerHTML=navGroups.map(g=>{
+  if(g.t)return `<button data-t="${g.t}" onclick="go('${g.t}')">${g.label}</button>`;
+  return `<div class="relative group shrink-0"><button type="button" class="px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-300 hover:text-white flex items-center gap-1">${g.label} <span class="text-[10px]">▾</span></button><div class="hidden group-hover:block absolute left-0 top-full pt-1 z-[1500] min-w-[180px]"><div class="bg-slate-900 border border-white/15 rounded-xl p-1.5 shadow-xl flex flex-col gap-1">${g.items.map(([t,l])=>`<button data-t="${t}" onclick="go('${t}')" class="nav-sub text-left w-full px-3 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-sky-400 hover:text-slate-900">${l}</button>`).join('')}</div></div></div>`;
+ }).join('');
  Object.entries(K).forEach(([k,c])=>{
   const sec=document.createElement('section');sec.id='t-'+k;sec.className='tab space-y-5';
   sec.innerHTML=`${TOP[k]||''}<div class="grid lg:grid-cols-2 gap-5"><form data-kind="${k}" class="card p-5 space-y-3" onsubmit="send(event,'${k}')"><span class="text-xs font-bold uppercase text-teal-700">${c.e||''}</span><h2 class="font-extrabold text-xl">${c.h}</h2><p class="text-xs text-slate-600">${c.d||''}</p>${k==='donation'?'<div id="rek" class="p-3 rounded-xl bg-slate-900 text-teal-200 text-sm font-mono"></div>':''}
@@ -28,9 +39,10 @@ function build(){
   <button class="btn w-full">Kirim</button>${k==='donation'?'<div id="rc"></div><div class="flex gap-2"><input id="rq" class="inp" placeholder="Cek kode kuitansi, cth RLG→DON-1234"><button type="button" class="btn2" onclick="rcFind()">Cek</button></div>':''}</form><div class="space-y-5">${k==='partner'?CALC:''}${k==='member'?KTA:''}<div class="card p-5 ${c.nl?'hidden':''}"><h3 class="font-extrabold mb-3">${c.l||'Data Terverifikasi'}</h3><div id="l-${k}" class="space-y-2 max-h-[600px] overflow-y-auto"></div></div></div></div>`;
   $('main').append(sec);
   if(k==='report'||k==='news'||k==='market'){
-    $('#cmf-'+k).append(sec.querySelector('form'));
-    sec.children[sec.children.length-1].className='';
-    $('#l-'+k).className='grid md:grid-cols-2 lg:grid-cols-3 gap-4';
+   const box=$('#cmf-'+k)||$('#cmf');
+   if(box)box.append(sec.querySelector('form'));
+   sec.children[sec.children.length-1].className='';
+   $('#l-'+k).className='grid md:grid-cols-2 lg:grid-cols-3 gap-4';
   }
  });
 
@@ -76,10 +88,10 @@ async function photos(e){PH=await Promise.all([...e.target.files].slice(0,4).map
 async function send(e,k){e.preventDefault();const f=e.target,d={};K[k].f.forEach(([n,,t])=>d[n]=t==='number'?+f[n].value:f[n].value.trim());d.lat=f.lat?f.lat.value:'';d.lng=f.lng?f.lng.value:'';if(k==='report'||k==='news'||k==='market')d.photos=PH;if(k==='report'||k==='aid'||k==='market')d.kta=d.kta.toUpperCase();
  try{const j=await api(k==='report'?'/api/coord?action=lpj':'/api/submit',{kind:k,data:d});toast(j.status==='approved'?`${K[k].tab} ${j.code} tersimpan & tampil di publik.`:`Terkirim! Kode: ${j.code} — menunggu persetujuan admin.`);if(k==='report')load();if(k==='donation')showRc({code:j.code,...d});if(k==='member')ktaShow({code:j.code,...d});f.reset();PH=[];if($('#pv'))$('#pv').innerHTML=''}catch(x){toast(x.message,1)}}
 // ----- Portal Terpadu & Admin -----
-function cmTab(t){['report','news','market'].forEach(x=>{$('#cmf-'+x).classList.toggle('hidden',x!==t);$('#bt-cm-'+x).className=(x===t)?'btn':'btn2'})}
-function openKaderMarket(){$('#cm-login').classList.add('hidden');$('#cm-work').classList.remove('hidden');$('#cm-who').textContent='Mode Kader: Input Produk Marketplace';$('#cm-out').classList.add('hidden');$('#bt-cm-report').classList.add('hidden');$('#bt-cm-news').classList.add('hidden');cmTab('market')}
+function cmTab(t){['report','news','market'].forEach(x=>{const el=$('#cmf-'+x),bt=$('#bt-cm-'+x);if(el)el.classList.toggle('hidden',x!==t);if(bt)bt.className=(x===t)?'btn':'btn2'})}
+function openKaderMarket(){$('#cm-login').classList.add('hidden');$('#cm-work').classList.remove('hidden');$('#cm-who').textContent='Mode Kader: Input Produk Marketplace';$('#cm-out').classList.add('hidden');if($('#bt-cm-report'))$('#bt-cm-report').classList.add('hidden');if($('#bt-cm-news'))$('#bt-cm-news').classList.add('hidden');cmTab('market')}
 function openCoord(){$('#cm').classList.remove('hidden');showCoord()}
-function showCoord(){const ok=!!who;$('#cm-login').classList.toggle('hidden',ok);$('#cm-work').classList.toggle('hidden',!ok);if(ok){$('#cm-who').textContent=who.role==='admin'?'Masuk sebagai Super Admin':'Koordinator: '+who.name;$('#cm-out').classList.toggle('hidden',who.role==='admin');$('#bt-cm-report').classList.remove('hidden');$('#bt-cm-news').classList.remove('hidden');cmTab('report')}}
+function showCoord(){const ok=!!who;$('#cm-login').classList.toggle('hidden',ok);$('#cm-work').classList.toggle('hidden',!ok);if(ok){$('#cm-who').textContent=who.role==='admin'?'Masuk sebagai Super Admin':'Koordinator: '+who.name;$('#cm-out').classList.toggle('hidden',who.role==='admin');if($('#bt-cm-report'))$('#bt-cm-report').classList.remove('hidden');if($('#bt-cm-news'))$('#bt-cm-news').classList.remove('hidden');cmTab('report')}}
 async function clogin(){try{await api('/api/coord?action=login',{username:$('#cu-n').value,password:$('#cu-p').value});await load();showCoord()}catch(x){toast(x.message,1)}}
 async function clogout(){await api('/api/coord?action=logout',{});who=null;await load();showCoord()}
 function coordEd(){$('#cl2').innerHTML=COORDS.map(u=>`<div class="flex justify-between items-center p-2 border rounded-xl"><b>${esc(u)}</b><button class="btn" style="background:#e11d48" onclick="delCoord('${esc(u)}')">Hapus</button></div>`).join('')||'<p>Belum ada akun koordinator.</p>'}
