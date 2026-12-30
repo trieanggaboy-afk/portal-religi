@@ -43,7 +43,7 @@ function build(){
    const box=$('#cmf-'+k)||$('#cmf');
    if(box)box.append(sec.querySelector('form'));
    sec.children[sec.children.length-1].className='';
-   $('#l-'+k).className=k==='tv'?'grid md:grid-cols-2 gap-4':'grid md:grid-cols-2 lg:grid-cols-3 gap-4';
+   $('#l-'+k).className=k==='tv'?'grid sm:grid-cols-2 lg:grid-cols-3 gap-4':'grid md:grid-cols-2 lg:grid-cols-3 gap-4';
   }
  });
 
@@ -62,6 +62,30 @@ function render(){
  const ap=R.filter(r=>r.status==='approved');
  Object.keys(K).forEach(k=>{const l=ap.filter(r=>r.kind===k);$('#l-'+k).innerHTML=l.length?l.map(k==='report'?repCard:k==='tv'?tvCard:r=>`<div class="p-3 border rounded-xl"><b class="text-sm">${esc(K[k].t(r))}</b><p class="text-xs text-slate-600">${esc(K[k].s(r))}</p>${(r.data.photos||[]).map(p=>`<img src="${p}" class="inline-block h-20 mt-2 mr-1 rounded-lg">`).join('')}${r.data.lat?`<button class="block text-xs text-teal-700 mt-1" onclick="viewOn(${r.data.lat},${r.data.lng})">📍 Lihat di peta</button>`:''}</div>`).join(''):'<p class="text-xs text-slate-500">Belum ada data terverifikasi.</p>'});
  const m=ap.find(r=>r.kind==='member');if($('#kta1')&&!KM){if(m)ktaShow({code:m.code,at:m.created_at,...m.data});else $('#kta1').textContent='Belum ada anggota terverifikasi.'}
+ const tvList=ap.filter(r=>r.kind==='tv').slice(0,3);
+ if($('#htv')){
+  $('#htv').innerHTML=tvList.length?`
+  <div class="card p-5 space-y-4 border-2 border-rose-500/40">
+    <div class="flex flex-wrap justify-between items-center gap-2">
+      <div>
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase tracking-wider">● On Air — Highlight</span>
+        <h2 class="text-xl font-extrabold mt-1">RELIGI TV • Tayangan Terbaru</h2>
+      </div>
+      <button class="btn" onclick="go('tv')">Lihat Semua Video →</button>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${tvList.map(tvCard).join('')}
+    </div>
+  </div>`:`
+  <div class="card p-5 flex flex-wrap justify-between items-center gap-3 border border-rose-500/30">
+    <div>
+      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase">RELIGI TV</span>
+      <h3 class="font-extrabold text-lg mt-1">Kajian, Podcast & Liputan Gerakan</h3>
+      <p class="text-xs text-slate-500">Tambahkan video YouTube lewat Login Portal → Input RELIGI TV agar otomatis tayang di sini.</p>
+    </div>
+    <button class="btn" onclick="go('tv')">Buka RELIGI TV →</button>
+  </div>`;
+ }
  lpj();drawMap()}
 function viewOn(a,b){go('map');setTimeout(()=>map.setView([a,b],16),120)}
 function applySite(){const t=S.theme||{},r=document.documentElement.style;
@@ -155,7 +179,8 @@ const BUD=[['01. Gotong Royong','Tanggung jawab kolektif membangun negeri.'],['0
 const ROAD=[['Tahap 1 (Bulan 0–6) — Konsolidasi','Pengurus pusat–wilayah–daerah, rekrutmen relawan, diklat dasar. Target awal: 100 simpul & 2.000 relawan.'],['Tahap 2 (Bulan 7–18) — Penguatan Program','Program sosial, pendidikan & pengembangan komunitas. Target: 500 simpul & 100 Rumah RELIGI.'],['Tahap 3 (Bulan 19–36) — Ekspansi Jaringan','Kolaborasi nasional, Festival Pemuda Inspirasi & platform digital di 38 provinsi.'],['Tahap 4 (Tahun Ke-4 →) — Kaderisasi Pemimpin','Sekolah Kepemimpinan RELIGI, inkubator tokoh muda daerah & jejaring kebangsaan.']];
 const ek=(k,t,c,g)=>`<${g||'p'} data-k="${k}" class="${c||''}">${t}</${g||'p'}>`;
 function buildHome(){const c=(h)=>`<div class="card p-5 space-y-3">${h}</div>`,L=(a,k,c2)=>a.map((x,i)=>`<div class="p-3 rounded-xl bg-slate-50 border">${ek(k+i+'t',x[0],'font-bold text-sm')}${ek(k+i+'d',x[1],'text-xs text-slate-600 '+(c2||''))}</div>`).join('');
-$('#hx').innerHTML=`<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${STAT.map((x,i)=>`<div class="card p-5"><p class="text-xs font-semibold uppercase text-slate-500">${x[0]}</p><p class="text-3xl font-extrabold text-sky-300 mt-1">${x[1]}</p><p class="text-xs text-slate-500 mt-1">${x[2]}</p></div>`).join('')}</div>
+$('#hx').innerHTML=`<div id="htv"></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${STAT.map((x,i)=>`<div class="card p-5"><p class="text-xs font-semibold uppercase text-slate-500">${x[0]}</p><p class="text-3xl font-extrabold text-sky-300 mt-1">${x[1]}</p><p class="text-xs text-slate-500 mt-1">${x[2]}</p></div>`).join('')}</div>
 ${c(`<span class="text-xs font-bold uppercase text-teal-700">Makna Filosofis RELIGI</span>${ek('nv_h','Enam Huruf, Enam Nilai Kompas Gerakan','text-xl font-extrabold','h2')}<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">${NILAI.map((x,i)=>`<div class="p-4 rounded-xl bg-slate-50 border"><div class="flex items-center gap-3 mb-2"><span class="w-9 h-9 rounded-lg bg-blue-600 text-white font-extrabold flex items-center justify-center">${x[0]}</span><div>${ek('nv'+i+'t',x[1],'font-bold text-sm')}<p class="text-xs text-teal-700 font-medium">${x[2]}</p></div></div>${ek('nv'+i+'d',x[3],'text-xs text-slate-600')}</div>`).join('')}</div>`)}
 <div class="grid lg:grid-cols-2 gap-5">${c(`<div class="flex justify-between"><div><span class="text-xs font-bold uppercase text-teal-700">Kompas Organisasi</span>${ek('vm_h','Visi & 7 Misi Utama','text-xl font-extrabold','h2')}</div><span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-50 border h-fit">2026–2029</span></div><div class="p-4 rounded-2xl bg-slate-50 border"><p class="text-[11px] font-bold uppercase text-teal-700">Visi Gerakan</p>${ek('vm_v','"Menjadi lembaga yang berorientasi pada gerakan ke-relawan-an, kolaborasi sosial dan pemberdayaan berkelanjutan guna mewujudkan Indonesia yang mandiri, religius, nasionalis, inovatif, kreatif dan inspiratif."','text-sm')}</div><p class="text-xs font-extrabold uppercase text-slate-500">7 Misi Strategis</p>${MISI.map((x,i)=>`<div class="flex gap-3 p-2.5 rounded-xl bg-slate-50 border"><span class="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">0${i+1}</span><p class="text-xs"><b data-k="ms${i}t">${x[0]}:</b> <span data-k="ms${i}d">${x[1]}</span></p></div>`).join('')}`)}
 ${c(`<span class="text-xs font-bold uppercase text-sky-300">5 Pilar Aksi & Dua Lembaga</span>${ek('pl_h','Program Kerja & Penguatan Struktur','text-xl font-extrabold','h2')}<div class="grid sm:grid-cols-2 gap-3">${L(PILAR,'pl')}</div><div class="grid sm:grid-cols-2 gap-3">${L(LEMB,'lb')}</div>`)}</div>
