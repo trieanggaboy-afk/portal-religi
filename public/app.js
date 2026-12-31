@@ -853,14 +853,14 @@ render = function () {
 const AFFILIATE_CONFIG = {
   tokopediaParam: '', // Contoh: 'utm_source=affiliate&utm_medium=religi&utm_campaign=ID_ANDA'
   shopeeParam: ''     // Contoh: 'affiliate_id=ID_ANDA&sub_id=portal_religi'
-};
-
-function formatWaLink(phone, product, price, region) {
-  let clean = String(phone || '').replace(/\D/g, '');
-  if (clean.startsWith('0')) clean = '62' + clean.slice(1);
-  if (!clean.startsWith('62') && clean.length > 8) clean = '62' + clean;
-  const msg = `Halo Kak, saya sesama kader RELIGI. Saya tertarik dengan produk *${product}* (${rp(price)}) dari wilayah *${region || '-'}* yang ada di Marketplace Portal RELIGI. Apakah masih tersedia?`;
-  return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
+// Otomatis jalankan setiap kali fungsi render() dipanggil secara aman
+if (typeof render === 'function') {
+  const _origRenderMkt = render;
+  render = function () {
+    _origRenderMkt();
+    try { renderMarketEnhanced(); } catch (e) { console.warn('Market enhance error:', e); }
+    try { renderBudayaSundaSection(); } catch (e) { console.warn('Budaya Sunda error:', e); }
+  };
 }
 
 function initMarketFilterBar() {
@@ -1070,4 +1070,10 @@ function renderBudayaSundaSection() {
   sec.appendChild(box);
 }
 
-renderBudayaSundaSection();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    try { renderBudayaSundaSection(); } catch (e) { console.warn(e); }
+  });
+} else {
+  try { renderBudayaSundaSection(); } catch (e) { console.warn(e); }
+}
