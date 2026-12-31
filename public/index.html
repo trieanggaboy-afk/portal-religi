@@ -117,7 +117,8 @@
   width: auto;
   max-width: 240px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.16)) brightness(1.04) contrast(1.06);
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.16)) brightness(1.04) contrast(1.08);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
 }
 @media (min-width: 640px) {
@@ -128,7 +129,7 @@
 }
 button:hover #logo {
   transform: scale(1.035);
-  filter: drop-shadow(0 3px 10px rgba(251, 191, 36, 0.28)) brightness(1.08) contrast(1.08);
+  filter: drop-shadow(0 3px 10px rgba(251, 191, 36, 0.28)) brightness(1.08) contrast(1.1);
 }
 header {
   background: linear-gradient(180deg, rgba(4, 13, 33, 0.96), rgba(7, 21, 53, 0.94)) !important;
@@ -301,7 +302,6 @@ body {
 <script src="/app.js"></script>
 <script src="/anim.js"></script>
 <script src="/fx3.js"></script>
-<script src="/guide.js"></script>
 <script>
 // === PINTU GESER INTRO ===
 function closeCineIntro(){
