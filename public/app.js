@@ -146,70 +146,164 @@ function qrSvg(q,px){const n=q.getModuleCount(),m=4;let d='';for(let r=0;r<n;r++
 function ktaShow(m){
   KM=m;
   const logoHtml=S.logo
-    ? `<img src="${S.logo}" alt="Logo RELIGI" class="h-10 w-auto max-w-[180px] mx-auto object-contain mb-1">`
-    : `<p class="font-extrabold text-lg leading-tight">RELIGI INDONESIA</p>`;
-  $('#kta1').innerHTML=`<div class="mx-auto w-72 rounded-3xl p-4 text-center space-y-2 border border-white/30" style="background:linear-gradient(160deg,#0a1f4d,#1d4ed8)">
-    ${logoHtml}
-    <p class="text-[10px] font-bold tracking-widest text-sky-200">KARTU TANDA ANGGOTA DIGITAL</p>
-    <div class="w-16 h-16 mx-auto rounded-full bg-white/20 border border-white/40 flex items-center justify-center text-2xl font-extrabold">${esc((m.name||'?')[0].toUpperCase())}</div>
-    <p class="font-extrabold">${esc(m.name)}</p>
-    <p class="text-[11px] text-sky-100">${esc(m.role)} • ${esc(m.level||'')}</p>
-    <p class="font-mono text-sm text-sky-300 font-bold">${esc(m.code)}</p>
-    <p class="text-[11px] text-sky-100">${esc(m.institution)}<br>${esc(m.city)}, ${esc(m.province)}</p>
-    ${qrSvg(qrOf(ktaText(m)),200)}
-    <p class="text-[10px] text-sky-200">Scan QR untuk data diri lengkap</p>
+    ? `<img src="${S.logo}" alt="Logo RELIGI" class="h-11 w-auto max-w-[190px] mx-auto object-contain mb-1" style="mix-blend-mode:screen;filter:contrast(1.1)">`
+    : `<p class="font-extrabold text-xl tracking-widest text-white">RELIGI</p>`;
+  $('#kta1').innerHTML=`<div class="mx-auto w-[300px] rounded-[28px] overflow-hidden text-center relative border border-amber-300/30 shadow-2xl" style="background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.22),transparent 45%),radial-gradient(circle at 15% 85%,rgba(245,158,11,.15),transparent 45%),linear-gradient(155deg,#040d21 0%,#0b2256 52%,#071535 100%)">
+    <div class="h-1.5 w-full" style="background:linear-gradient(90deg,#f59e0b,#38bdf8,#f59e0b)"></div>
+    <div class="px-5 pt-3 pb-4 space-y-2.5">
+      <div class="w-14 h-2.5 mx-auto rounded-full bg-slate-950/70 border border-white/20"></div>
+      <div class="pt-1">${logoHtml}</div>
+      <p class="text-[9px] font-bold tracking-[0.28em] text-amber-300/90 uppercase">Kartu Tanda Anggota Digital</p>
+      <div class="h-px w-3/4 mx-auto" style="background:linear-gradient(90deg,transparent,rgba(251,191,36,.55),transparent)"></div>
+      <div class="w-20 h-20 mx-auto rounded-full p-[3px] shadow-lg" style="background:linear-gradient(135deg,#38bdf8,#f59e0b)">
+        <div class="w-full h-full rounded-full bg-slate-900/90 flex items-center justify-center text-3xl font-extrabold text-white tracking-wider">${esc((m.name||'?')[0].toUpperCase())}</div>
+      </div>
+      <div class="space-y-1">
+        <p class="font-extrabold text-[17px] leading-snug text-white tracking-wide">${esc(m.name)}</p>
+        <p class="text-[11px] font-medium text-sky-200">${esc(m.role)}</p>
+        ${m.level?`<p class="inline-block text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/35">${esc(m.level)}</p>`:''}
+      </div>
+      <div class="mx-auto w-fit px-4 py-1.5 rounded-xl bg-white/10 border border-sky-300/30 backdrop-blur-sm">
+        <p class="text-[8px] uppercase tracking-[0.2em] text-slate-300">Nomor Registrasi Kader</p>
+        <p class="font-mono text-sm font-extrabold tracking-widest text-sky-300">${esc(m.code)}</p>
+      </div>
+      <p class="text-[11px] text-slate-200 leading-tight">${esc(m.institution)}<br><span class="text-slate-300">${esc(m.city)}, ${esc(m.province)}</span></p>
+      <div class="mx-auto w-fit p-2.5 rounded-2xl bg-white shadow-lg border-2 border-amber-300/50">
+        ${qrSvg(qrOf(ktaText(m)),128)}
+      </div>
+      <p class="text-[9px] text-sky-200/80 italic">Pindai QR untuk verifikasi keanggotaan resmi</p>
+      <div class="pt-2 border-t border-white/10 flex justify-between items-center text-[8px] tracking-wider text-slate-400 uppercase">
+        <span>RELIGI Indonesia</span>
+        <span class="text-amber-300/80 font-bold">Verified Kader</span>
+      </div>
+    </div>
   </div>`;
 }
 function ktaFind(){const c=$('#kq').value.trim().toUpperCase(),r=R.find(x=>x.kind==='member'&&(x.code||'').toUpperCase()===c);r?ktaShow({code:r.code,at:r.created_at,...r.data}):toast('KTA tidak ditemukan / belum diverifikasi',1)}
 function dlKta(){
   if(!KM)return toast('Belum ada KTA untuk diunduh',1);
+  const stripDarkBg=(im)=>{
+    const oc=document.createElement('canvas');oc.width=im.width;oc.height=im.height;
+    const ox=oc.getContext('2d');ox.drawImage(im,0,0);
+    const id=ox.getImageData(0,0,oc.width,oc.height),d=id.data;
+    for(let i=0;i<d.length;i+=4){
+      const max=Math.max(d[i],d[i+1],d[i+2]);
+      if(max<45){d[i+3]=0}
+      else if(max<110){d[i+3]=Math.min(d[i+3],Math.round((max-45)*3.9))}
+    }
+    ox.putImageData(id,0,0);
+    return oc;
+  };
   const draw=(lgImg)=>{
-    const W=900,H=1420,c=document.createElement('canvas');c.width=W;c.height=H;
-    const x=c.getContext('2d'),g=x.createLinearGradient(0,0,W*.4,H);
-    g.addColorStop(0,'#0a1f4d');g.addColorStop(1,'#1d4ed8');
-    x.fillStyle=g;x.beginPath();x.roundRect(0,0,W,H,60);x.fill();
-    x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=4;x.stroke();
-    x.textAlign='center';
+    const W=960,H=1520,c=document.createElement('canvas');c.width=W;c.height=H;
+    const x=c.getContext('2d');
 
+    // Latar belakang gradien mewah
+    const bg=x.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#040d21');bg.addColorStop(0.52,'#0b2256');bg.addColorStop(1,'#061331');
+    x.fillStyle=bg;x.beginPath();x.roundRect(0,0,W,H,64);x.fill();
+
+    // Clip area kartu
+    x.save();x.beginPath();x.roundRect(0,0,W,H,64);x.clip();
+
+    // Efek cahaya radial halus
+    const gl1=x.createRadialGradient(W*0.85,H*0.14,20,W*0.85,H*0.14,480);
+    gl1.addColorStop(0,'rgba(56,189,248,0.26)');gl1.addColorStop(1,'rgba(56,189,248,0)');
+    x.fillStyle=gl1;x.fillRect(0,0,W,H);
+    const gl2=x.createRadialGradient(W*0.12,H*0.84,20,W*0.12,H*0.84,460);
+    gl2.addColorStop(0,'rgba(245,158,11,0.18)');gl2.addColorStop(1,'rgba(245,158,11,0)');
+    x.fillStyle=gl2;x.fillRect(0,0,W,H);
+
+    // Garis geometris halus & watermark diagonal
+    x.strokeStyle='rgba(255,255,255,0.04)';x.lineWidth=2;
+    for(let i=-H;i<W+H;i+=85){x.beginPath();x.moveTo(i,0);x.lineTo(i+H*0.6,H);x.stroke()}
+    x.save();x.translate(W/2,H/2);x.rotate(-0.48);
+    x.fillStyle='rgba(255,255,255,0.03)';x.font='bold 180px sans-serif';x.textAlign='center';
+    x.fillText('RELIGI',0,-220);x.fillText('RELIGI',0,320);
+    x.restore();
+
+    // Strip aksen emas-cyan di tepi atas
+    const topBar=x.createLinearGradient(0,0,W,0);
+    topBar.addColorStop(0,'#f59e0b');topBar.addColorStop(0.5,'#38bdf8');topBar.addColorStop(1,'#f59e0b');
+    x.fillStyle=topBar;x.fillRect(0,0,W,18);
+    x.restore();
+
+    // Bingkai luar tipis
+    x.strokeStyle='rgba(251,191,36,0.38)';x.lineWidth=4;
+    x.beginPath();x.roundRect(14,14,W-28,H-28,54);x.stroke();
+
+    // Lubang slot lanyard
+    x.fillStyle='rgba(2,6,23,0.8)';x.beginPath();x.roundRect(W/2-78,52,156,28,14);x.fill();
+    x.strokeStyle='rgba(255,255,255,0.22)';x.lineWidth=2;x.stroke();
+
+    x.textAlign='center';
     if(lgImg){
-      const maxW=420,maxH=110;
-      const ratio=Math.min(maxW/lgImg.width,maxH/lgImg.height,1);
-      const dw=lgImg.width*ratio,dh=lgImg.height*ratio;
-      x.drawImage(lgImg,(W-dw)/2,48+(maxH-dh)/2,dw,dh);
-      x.fillStyle='#7dd3fc';x.font='bold 24px sans-serif';
-      x.fillText('KARTU TANDA ANGGOTA DIGITAL',W/2,188);
+      const cleanLogo=stripDarkBg(lgImg);
+      const maxW=460,maxH=120,ratio=Math.min(maxW/cleanLogo.width,maxH/cleanLogo.height,1);
+      const dw=cleanLogo.width*ratio,dh=cleanLogo.height*ratio;
+      x.drawImage(cleanLogo,(W-dw)/2,108+(maxH-dh)/2,dw,dh);
     }else{
-      x.fillStyle='#7dd3fc';x.font='bold 26px sans-serif';
-      x.fillText('KARTU TANDA ANGGOTA DIGITAL',W/2,90);
-      x.fillStyle='#fff';x.font='bold 60px sans-serif';
-      x.fillText('RELIGI INDONESIA',W/2,165);
+      x.fillStyle='#fff';x.font='bold 78px sans-serif';x.fillText('RELIGI',W/2,195);
     }
 
-    x.fillStyle='rgba(255,255,255,.25)';x.fillRect(120,210,W-240,3);
-    x.beginPath();x.arc(W/2,330,100,0,7);
-    x.fillStyle='rgba(255,255,255,.18)';x.fill();
-    x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=4;x.stroke();
-    x.fillStyle='#fff';x.font='bold 100px sans-serif';
-    x.fillText((KM.name||'?')[0].toUpperCase(),W/2,365);
+    // Subjudul emas
+    x.fillStyle='#fcd34d';x.font='bold 24px sans-serif';
+    x.fillText('KARTU TANDA ANGGOTA DIGITAL',W/2,268);
 
-    let fs=54;x.font='bold '+fs+'px sans-serif';
-    while(x.measureText(KM.name).width>W-120&&fs>26){fs-=2;x.font='bold '+fs+'px sans-serif'}
-    x.fillStyle='#fff';x.fillText(KM.name,W/2,500);
-    x.fillStyle='#e0f2fe';x.font='28px sans-serif';
-    x.fillText(KM.role+' • '+(KM.level||''),W/2,548,W-100);
-    x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.roundRect(W/2-250,580,500,76,38);x.fill();
-    x.fillStyle='#7dd3fc';x.font='bold 42px monospace';
-    x.fillText(KM.code,W/2,634);
-    x.fillStyle='#e0f2fe';x.font='28px sans-serif';
-    x.fillText(KM.institution,W/2,716,W-100);
-    x.fillText(KM.city+', '+KM.province,W/2,760,W-100);
+    // Garis pemisah gradasi
+    const sep=x.createLinearGradient(160,0,W-160,0);
+    sep.addColorStop(0,'rgba(251,191,36,0)');sep.addColorStop(0.5,'rgba(251,191,36,0.75)');sep.addColorStop(1,'rgba(251,191,36,0)');
+    x.fillStyle=sep;x.fillRect(160,296,W-320,3);
 
-    const q=qrOf(ktaText(KM)),n=q.getModuleCount(),mg=4,S2=Math.floor(500/(n+2*mg)),T=S2*(n+2*mg),ox=(W-T)/2,oy=810;
-    x.fillStyle='#fff';x.beginPath();x.roundRect(ox-20,oy-20,T+40,T+40,24);x.fill();
-    x.fillStyle='#0a1f4d';
+    // Lingkaran inisial dengan ring cyan-emas
+    const ring=x.createLinearGradient(W/2-110,335,W/2+110,555);
+    ring.addColorStop(0,'#38bdf8');ring.addColorStop(1,'#f59e0b');
+    x.beginPath();x.arc(W/2,445,112,0,7);x.fillStyle=ring;x.fill();
+    x.beginPath();x.arc(W/2,445,102,0,7);x.fillStyle='#081739';x.fill();
+    x.fillStyle='#fff';x.font='bold 104px sans-serif';x.fillText((KM.name||'?')[0].toUpperCase(),W/2,482);
+
+    // Nama kader
+    let fs=58;x.font='bold '+fs+'px sans-serif';
+    while(x.measureText(KM.name).width>W-120&&fs>28){fs-=2;x.font='bold '+fs+'px sans-serif'}
+    x.fillStyle='#ffffff';x.fillText(KM.name,W/2,626);
+
+    // Peran & jenjang badge
+    x.fillStyle='#bae6fd';x.font='30px sans-serif';
+    x.fillText(KM.role,W/2,676,W-120);
+    if(KM.level){
+      const lv=KM.level.toUpperCase();x.font='bold 22px sans-serif';
+      const lw=Math.min(x.measureText(lv).width+64,W-140);
+      x.fillStyle='rgba(251,191,36,0.14)';x.strokeStyle='rgba(251,191,36,0.45)';x.lineWidth=2;
+      x.beginPath();x.roundRect((W-lw)/2,704,lw,46,23);x.fill();x.stroke();
+      x.fillStyle='#fcd34d';x.fillText(lv,W/2,735,lw-24);
+    }
+
+    // Kotak nomor KTA
+    x.fillStyle='rgba(255,255,255,0.08)';x.strokeStyle='rgba(125,211,252,0.4)';x.lineWidth=2;
+    x.beginPath();x.roundRect(W/2-270,782,540,104,24);x.fill();x.stroke();
+    x.fillStyle='#cbd5e1';x.font='bold 18px sans-serif';x.fillText('NOMOR REGISTRASI KADER',W/2,816);
+    x.fillStyle='#7dd3fc';x.font='bold 44px monospace';x.fillText(KM.code,W/2,866);
+
+    // Instansi & domisili
+    x.fillStyle='#e2e8f0';x.font='28px sans-serif';x.fillText(KM.institution,W/2,942,W-120);
+    x.fillStyle='#94a3b8';x.font='26px sans-serif';x.fillText(KM.city+', '+KM.province,W/2,982,W-120);
+
+    // QR Code elegan dengan proporsi seimbang
+    const q=qrOf(ktaText(KM)),n=q.getModuleCount(),mg=4,S2=Math.floor(330/(n+2*mg)),T=S2*(n+2*mg),ox=(W-T)/2,oy=1030;
+    x.fillStyle='#fff';x.strokeStyle='rgba(251,191,36,0.65)';x.lineWidth=4;
+    x.beginPath();x.roundRect(ox-22,oy-22,T+44,T+44,28);x.fill();x.stroke();
+    x.fillStyle='#061331';
     for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+mg)*S2,oy+(r+mg)*S2,S2,S2);
-    x.fillStyle='#bae6fd';x.font='italic 26px sans-serif';
-    x.fillText('Scan QR untuk data diri lengkap',W/2,oy+T+70);
+
+    x.fillStyle='#bae6fd';x.font='italic 22px sans-serif';
+    x.fillText('Pindai QR untuk verifikasi keanggotaan resmi',W/2,oy+T+62);
+
+    // Footer resmi
+    x.fillStyle='rgba(255,255,255,0.12)';x.fillRect(90,H-96,W-180,2);
+    x.textAlign='left';x.fillStyle='#94a3b8';x.font='bold 20px sans-serif';
+    x.fillText('RELIGI INDONESIA',96,H-54);
+    x.textAlign='right';x.fillStyle='#fcd34d';x.font='bold 20px sans-serif';
+    x.fillText('VERIFIED KADER',W-96,H-54);
 
     const a=document.createElement('a');a.download='KTA-'+KM.code+'.png';a.href=c.toDataURL('image/png');a.click();
   };
