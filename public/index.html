@@ -110,8 +110,25 @@
   color: #fff;
   border-color: #fbbf24;
 }
+/* === LOGO HEADER: PROPORSIONAL, ELEGAN & MENYATU === */
 #logo {
   background: transparent !important;
+  height: 40px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.16)) brightness(1.04) contrast(1.06);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+}
+@media (min-width: 640px) {
+  #logo {
+    height: 46px;
+    max-width: 280px;
+  }
+}
+button:hover #logo {
+  transform: scale(1.035);
+  filter: drop-shadow(0 3px 10px rgba(251, 191, 36, 0.28)) brightness(1.08) contrast(1.08);
 }
 header {
   background: linear-gradient(180deg, rgba(4, 13, 33, 0.96), rgba(7, 21, 53, 0.94)) !important;
@@ -165,9 +182,9 @@ body {
 
 <div id="toast" class="fixed top-3 right-3 z-[9999] space-y-2"></div>
 <header class="sticky top-0 z-[1000] bg-slate-900/95 backdrop-blur-md text-white border-b border-white/10 shadow-lg">
-  <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-4">
-    <button type="button" onclick="go('home')" class="flex items-center shrink-0 group focus:outline-none">
-      <img id="logo" src="/logo.png" class="h-12 sm:h-14 w-auto max-w-[280px] sm:max-w-[340px] object-contain transition-transform group-hover:scale-105" alt="Logo RELIGI" style="background:transparent;">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-4">
+    <button type="button" onclick="go('home')" class="flex items-center shrink-0 focus:outline-none">
+      <img id="logo" src="/logo.png" alt="Logo RELIGI">
     </button>
 
     <div class="ml-auto flex items-center gap-3">
