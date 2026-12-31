@@ -560,25 +560,31 @@ async function loadAutoNews() {
 
 // Jalankan otomatis saat halaman dimuat
 loadAutoNews();
-// ===== VIDEO BAWAAN SEMENTARA RELIGI TV (INA LIEM & PROF. BAGUS MULJADI) =====
+// ===== VIDEO BAWAAN SEMENTARA RELIGI TV (PENDIDIKAN & SOSIAL) =====
 const DEFAULT_TV = [
   {
     title: 'Ina Liem: Realitas Pendidikan Indonesia & Masa Depan Generasi Muda',
     category: 'Edukasi Kader',
     url: 'https://www.youtube.com/watch?v=BQG4nMsDPMA',
-    desc: 'Diskusi mendalam bersama Ina Liem (Education & Career Consultant) tentang tantangan dan arah pendidikan Indonesia.'
+    desc: 'Diskusi mendalam tentang tantangan, arah, dan masa depan pendidikan Indonesia.'
   },
   {
     title: 'Prof. Bagus Muljadi: Riset, Pendidikan & Membangun Narasi Bangsa',
     category: 'Podcast Pemuda',
     url: 'https://www.youtube.com/watch?v=hvoHdMR1XRI',
-    desc: 'Obrolan bersama Prof. Bagus Muljadi (University of Nottingham) mengenai riset, pendidikan, dan logika sains.'
+    desc: 'Obrolan mengenai riset, pendidikan tinggi, dan logika sains untuk kemajuan bangsa.'
+  },
+  {
+    title: 'Najwa Shihab: Peran Pemuda & Gerakan Sosial untuk Perubahan Indonesia',
+    category: 'Kajian & Inspirasi',
+    url: 'https://www.youtube.com/watch?v=xY7k0_p6m3U',
+    desc: 'Inspirasi kolaborasi dan kepedulian sosial generasi muda bagi lingkungan sekitar.'
   },
   {
     title: 'Ina Liem & Dr. Itje Chodidjah: Evaluasi Reformasi Pendidikan',
     category: 'Kajian & Inspirasi',
     url: 'https://www.youtube.com/watch?v=iqPYsfGx89A',
-    desc: 'Podcast Jurusanku membahas persoalan kurikulum, kebijakan, dan masa depan belajar anak Indonesia.'
+    desc: 'Pembahasan persoalan kurikulum, kebijakan, dan masa depan belajar anak Indonesia.'
   },
   {
     title: 'Prof. Bagus Muljadi: Bicara Akar Masalah Sosial & Pendidikan Indonesia',
@@ -587,16 +593,10 @@ const DEFAULT_TV = [
     desc: 'Pembahasan tajam tentang akar persoalan pendidikan, budaya daerah, dan tanggung jawab generasi muda.'
   },
   {
-    title: 'Ina Liem & Dr. Itje Chodidjah: Kesaksian Merdeka Belajar di Lapangan',
-    category: 'Edukasi Kader',
-    url: 'https://www.youtube.com/watch?v=NeRTNxrbpMo',
-    desc: 'Refleksi nyata dinamika dan praktik belajar di lapangan bersama para praktisi pendidikan.'
-  },
-  {
-    title: 'Prof. Bagus Muljadi: Tanpa Narasi Pendidikan yang Kuat, Bangsa Ini Akan Punah',
-    category: 'Podcast Pemuda',
-    url: 'https://www.youtube.com/watch?v=JQUZmiI3-8s',
-    desc: 'Gagasan strategis pentingnya membangun narasi dan ekosistem pendidikan yang berdaya saing.'
+    title: 'Kisah Inspiratif Relawan & Aktivis Sosial Menggerakkan Kebaikan',
+    category: 'Liputan Kegiatan',
+    url: 'https://www.youtube.com/watch?v=7mX1zQ5jG5Y',
+    desc: 'Potret aksi nyata kerelawanan dan solidaritas sosial di tengah masyarakat Indonesia.'
   }
 ];
 
@@ -614,7 +614,7 @@ function renderDefaultTV() {
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
             <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase tracking-wider">● On Air — Highlight</span>
-            <h2 class="text-xl font-extrabold mt-1">RELIGI TV • Kurasi Ina Liem & Prof. Bagus Muljadi</h2>
+            <h2 class="text-xl font-extrabold mt-1">RELIGI TV • Tayangan Pendidikan & Sosial</h2>
           </div>
           <button class="btn" onclick="go('tv')">Lihat Semua Video →</button>
         </div>
