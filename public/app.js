@@ -92,10 +92,7 @@ function applySite(){const t=S.theme||{},r=document.documentElement.style;
  [['--a',t.a],['--b',t.b],['--p',t.p],['--bg',t.bg],['--r',t.r]].forEach(([k,v])=>v&&r.setProperty(k,v));
  $('#hero').style.backgroundImage=S.heroImg?`linear-gradient(135deg,rgba(4,13,33,.86),rgba(11,34,86,.78)),url(${S.heroImg})`:'';
  const lgEl=$('#logo');
- if(lgEl){
-  if(S.logo){lgEl.src=S.logo;lgEl.style.background='transparent';lgEl.classList.remove('hidden')}
-  else if(lgEl.getAttribute('src')==='/logo.png'){lgEl.classList.remove('hidden')}
- }
+ if(lgEl){lgEl.src='/logo.png';lgEl.style.background='transparent';lgEl.classList.remove('hidden')}
  Object.entries(S.texts||{}).forEach(([k,v])=>{const e=document.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v});
  $('#rek').innerHTML=(S.rekening||'Rekening Resmi RELIGI — Bank BCA 2790436591 a.n. Yayasan Relawan Inspirasi Generasi Indonesia')+' <button type="button" class="btn2 ml-2" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'2790436591\');toast(\'No. rekening 2790436591 disalin\')">Salin No. Rekening</button>';
  document.querySelectorAll('[data-opt]').forEach(s=>{const o=(S.options||{})[s.dataset.opt];if(o&&o.length){const v=s.value;s.innerHTML=o.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}});
@@ -149,9 +146,7 @@ function qrOf(t){try{if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UT
 function qrSvg(q,px){const n=q.getModuleCount(),m=4;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m},${r+m}h1v1h-1z`;return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" shape-rendering="crispEdges" class="rounded-lg mx-auto"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0a1f4d"/></svg>`}
 function ktaShow(m){
   KM=m;
-  const logoHtml=S.logo
-    ? `<img src="${S.logo}" alt="Logo RELIGI" class="h-11 w-auto max-w-[190px] mx-auto object-contain mb-1" style="mix-blend-mode:screen;filter:contrast(1.1)">`
-    : `<p class="font-extrabold text-xl tracking-widest text-white">RELIGI</p>`;
+  const logoHtml=`<img src="/logo.png" alt="Logo RELIGI" class="h-11 w-auto max-w-[190px] mx-auto object-contain mb-1" style="background:transparent">`;
   $('#kta1').innerHTML=`<div class="mx-auto w-[300px] rounded-[28px] overflow-hidden text-center relative border border-amber-300/30 shadow-2xl" style="background:radial-gradient(circle at 85% 15%,rgba(56,189,248,.22),transparent 45%),radial-gradient(circle at 15% 85%,rgba(245,158,11,.15),transparent 45%),linear-gradient(155deg,#040d21 0%,#0b2256 52%,#071535 100%)">
     <div class="h-1.5 w-full" style="background:linear-gradient(90deg,#f59e0b,#38bdf8,#f59e0b)"></div>
     <div class="px-5 pt-3 pb-4 space-y-2.5">
@@ -276,7 +271,7 @@ function dlKta(){
     x.fillText('VERIFIED KADER',W-96,H-54);
     const a=document.createElement('a');a.download='KTA-'+KM.code+'.png';a.href=c.toDataURL('image/png');a.click();
   };
-  if(S.logo){const im=new Image();im.onload=()=>draw(im);im.onerror=()=>draw(null);im.src=S.logo}else{draw(null)}
+  const im=new Image();im.onload=()=>draw(im);im.onerror=()=>draw(null);im.src='/logo.png';
 }
 const TOP={report:`<div class="card p-5 space-y-4"><div class="flex flex-wrap justify-between gap-3"><div><span class="text-xs font-bold uppercase text-teal-700">Realisasi Lapangan & Dana Terpakai</span><h2 data-k="lpj_h" class="text-2xl font-extrabold">Realisasi Kegiatan & LPJ Berbasis Peta</h2><p class="text-xs text-slate-600">Dokumentasi foto realisasi kegiatan dan jumlah dana yang digunakan dari setiap Penanggung Jawab, terhubung langsung ke peta.</p></div><button class="btn h-fit" onclick="go('map')">🗺 Buka Peta Sebaran</button></div><div id="lpjs" class="grid sm:grid-cols-3 gap-3"></div></div>`};
 const CALC=`<div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-teal-700">Kalkulator Program CSR</span><h3 class="font-extrabold">Simulasi Dampak Kemitraan</h3><p class="text-xs text-slate-600">Sesuaikan alokasi dana CSR untuk melihat estimasi penerima manfaat dan titik simpul yang dapat digerakkan bersama RELIGI.</p><select id="cf" class="inp" onchange="calc()"><option value="rutilahu">RELIGI Peduli — Bedah Rumah & Hunian Layak</option><option value="cerdas">RELIGI Cerdas — Beasiswa & Rumah Belajar</option><option value="kreatif">RELIGI Kreatif — Inkubasi UMKM Pemuda</option></select><div class="flex justify-between text-xs font-bold"><span>Anggaran CSR</span><span id="cl"></span></div><input id="cb" type="range" min="50" max="5000" step="50" value="250" class="w-full" oninput="calc()"><div id="cr" class="p-3 rounded-xl bg-slate-50 border text-sm space-y-1"></div></div>`;
