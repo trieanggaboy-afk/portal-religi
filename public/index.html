@@ -267,6 +267,24 @@ body {
 <div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
 </div></div></div>
 
+<!-- Modal Pembaca Artikel Modul -->
+<div id="mod-modal" class="fixed inset-0 z-[3500] hidden bg-black/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+  <div class="max-w-3xl mx-auto card modal p-6 sm:p-8 space-y-5 my-6 border border-amber-300/30 shadow-2xl">
+    <div class="flex justify-between items-start gap-4 border-b border-white/10 pb-4">
+      <div>
+        <span id="mm-time" class="text-[11px] font-bold uppercase tracking-widest text-sky-300"></span>
+        <h2 id="mm-title" class="text-xl sm:text-2xl font-extrabold text-white mt-1"></h2>
+      </div>
+      <button type="button" class="btn2 shrink-0" onclick="$('#mod-modal').classList.add('hidden');document.body.style.overflow=''">Tutup ✕</button>
+    </div>
+    <div id="mm-body" class="text-sm sm:text-[15px] leading-relaxed text-slate-200 space-y-4"></div>
+    <div class="pt-4 border-t border-white/10 flex flex-wrap justify-between items-center gap-3">
+      <button type="button" id="mm-done-btn" class="btn"></button>
+      <button type="button" class="btn2" onclick="$('#mod-modal').classList.add('hidden');document.body.style.overflow=''">Kembali ke Daftar Modul</button>
+    </div>
+  </div>
+</div>
+
 <script src="/app.js"></script>
 <script src="/anim.js"></script>
 <script src="/fx3.js"></script>
