@@ -5,13 +5,141 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<link rel="stylesheet" href="/style.css"></head>
+<link rel="stylesheet" href="/style.css">
+<style>
+/* === CINEMATIC DOOR INTRO === */
+#cine-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1800px;
+  overflow: hidden;
+  background: #020617;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#cine-intro.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cine-door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(160deg, #040d21 0%, #0b2256 60%, #071535 100%);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.7);
+  transition: transform 1.6s cubic-bezier(0.77, 0, 0.175, 1);
+  will-change: transform;
+  z-index: 2;
+}
+.cine-door.left {
+  left: 0;
+  transform-origin: left center;
+  border-right: 2px solid rgba(251, 191, 36, 0.45);
+}
+.cine-door.right {
+  right: 0;
+  transform-origin: right center;
+  border-left: 2px solid rgba(251, 191, 36, 0.45);
+}
+#cine-intro.is-open .cine-door.left {
+  transform: rotateY(-115deg) translateX(-12%);
+}
+#cine-intro.is-open .cine-door.right {
+  transform: rotateY(115deg) translateX(12%);
+}
+.cine-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.35), rgba(245, 158, 11, 0.15) 35%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 1.2s ease, transform 1.6s ease;
+  z-index: 1;
+}
+#cine-intro.is-open .cine-glow {
+  opacity: 1;
+  transform: scale(1.4);
+}
+.cine-stage {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 680px;
+  padding: 2rem;
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+#cine-intro.is-open .cine-stage {
+  opacity: 0;
+  transform: scale(1.12);
+}
+.tw-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 1.05em;
+  background: #fbbf24;
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: twBlink 0.75s step-end infinite;
+}
+@keyframes twBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+#hero.hero-enter {
+  animation: roomZoom 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes roomZoom {
+  0% { opacity: 0.35; transform: scale(0.92); filter: blur(4px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.cine-skip {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 4;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.cine-skip:hover {
+  color: #fff;
+  border-color: #fbbf24;
+}
+</style>
+</head>
 <body>
+<div id="cine-intro">
+  <div class="cine-glow"></div>
+  <div class="cine-door left"></div>
+  <div class="cine-door right"></div>
+  <div class="cine-stage text-white space-y-4">
+    <p class="text-[11px] font-bold uppercase tracking-[0.35em] text-amber-300">Portal Resmi • 2026–2045</p>
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">
+      <span id="cine-type"></span><span class="tw-cursor"></span>
+    </h1>
+    <p id="cine-sub" class="text-sm sm:text-base text-sky-200/90 opacity-0 transition-opacity duration-700">
+      Dari relawan menjadi gerakan — memasuki ruang kolaborasi RELIGI.
+    </p>
+  </div>
+  <button type="button" class="cine-skip" onclick="closeCineIntro()">Lewati ✕</button>
+</div>
+
 <div id="toast" class="fixed top-3 right-3 z-[9999] space-y-2"></div>
 <header class="sticky top-0 z-[1000] bg-slate-900/95 backdrop-blur-md text-white border-b border-white/10 shadow-lg">
   <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-4">
     <button type="button" onclick="go('home')" class="flex items-center shrink-0 group focus:outline-none">
-      <img id="logo" class="h-12 sm:h-14 w-auto max-w-[220px] object-contain hidden rounded-lg transition-transform group-hover:scale-105" alt="Logo">
+      <img id="logo" class="h-12 sm:h-14 w-auto max-w-[280px] sm:max-w-[340px] object-contain hidden rounded-lg transition-transform group-hover:scale-105" alt="Logo">
     </button>
 
     <div class="ml-auto flex items-center gap-3">
@@ -102,7 +230,7 @@
 <label>Hero awal<input id="c-a" type="color" class="w-full h-9"></label><label>Hero akhir<input id="c-b" type="color" class="w-full h-9"></label>
 <label>Warna aksen<input id="c-p" type="color" class="w-full h-9"></label><label>Latar<input id="c-bg" type="color" class="w-full h-9"></label></div>
 <label class="block">Sudut kartu<select id="c-r" class="inp"><option value=".5rem">Tegas</option><option value="1rem">Standar</option><option value="1.5rem">Lembut</option></select></label>
-<label class="block">Logo<input type="file" accept="image/*" onchange="upImg(event,'logo',300)"></label>
+<label class="block">Logo (disarankan PNG transparan)<input type="file" accept="image/*" onchange="upImg(event,'logo',900)"></label>
 <label class="block">Foto banner beranda<input type="file" accept="image/*" onchange="upImg(event,'heroImg',1000)"></label>
 <label class="block">Rekening donasi<input id="c-rek" class="inp" placeholder="Bank — no rekening a.n. …"></label>
 <button class="btn2" id="ebtn" onclick="toggleEdit()">Aktifkan Edit Teks Langsung di Halaman</button>
@@ -111,6 +239,45 @@
 <div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
 </div></div></div>
 
+<script>
+// === CINEMATIC TYPEWRITER & DOOR TRANSITION ===
+function closeCineIntro(){
+  const el = document.getElementById('cine-intro');
+  if (!el || el.classList.contains('is-done')) return;
+  el.classList.add('is-open');
+  const hero = document.getElementById('hero');
+  if (hero) hero.classList.add('hero-enter');
+  setTimeout(() => {
+    el.classList.add('is-done');
+    document.body.style.overflow = '';
+  }, 1450);
+}
+(function runCineIntro(){
+  const intro = document.getElementById('cine-intro');
+  const target = document.getElementById('cine-type');
+  const sub = document.getElementById('cine-sub');
+  if (!intro || !target) return;
+  if (sessionStorage.getItem('religi_intro_seen')) {
+    intro.remove();
+    return;
+  }
+  sessionStorage.setItem('religi_intro_seen', '1');
+  document.body.style.overflow = 'hidden';
+  const text = 'Selamat Datang, Sobat Religi.';
+  let i = 0;
+  function typeNext(){
+    if (i < text.length) {
+      target.textContent += text.charAt(i);
+      i++;
+      setTimeout(typeNext, 68);
+    } else {
+      if (sub) sub.style.opacity = '1';
+      setTimeout(closeCineIntro, 950);
+    }
+  }
+  setTimeout(typeNext, 350);
+})();
+</script>
 <script src="/app.js"></script>
 <script src="/anim.js"></script>
 <script src="/fx3.js"></script>
