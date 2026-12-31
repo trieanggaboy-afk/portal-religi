@@ -796,34 +796,14 @@ async function saveEditMember(id) {
   if (params.get('admin') === '1') setTimeout(() => openAdmin(), 300);
   if (params.get('portal') === '1') setTimeout(() => openCoord(), 300);
 
-  // 2. Pintasan keyboard (Ctrl+Shift+A = Admin, Ctrl+Shift+L = Login Portal)
+  // 2. Pintasan keyboard (Ctrl+Shift+X = Admin, Ctrl+Shift+P = Login Portal)
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') {
       e.preventDefault();
       openAdmin();
     }
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'p') {
       e.preventDefault();
       openCoord();
     }
   });
-
-  // 3. Ketuk 5 kali pada teks nama yayasan di footer (untuk HP)
-  let taps = 0, tapTimer;
-  const foot = document.getElementById('foot-secret');
-  if (foot) {
-    foot.addEventListener('click', () => {
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => (taps = 0), 1500);
-      if (taps >= 5) {
-        taps = 0;
-        if (confirm('Buka Super Admin?\n(Pilih Batal untuk Login Portal Koordinator)')) {
-          openAdmin();
-        } else {
-          openCoord();
-        }
-      }
-    });
-  }
-})();
