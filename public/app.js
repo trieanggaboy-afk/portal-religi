@@ -789,3 +789,41 @@ async function saveEditMember(id) {
     toast(x.message, 1);
   }
 }
+// ===== AKSES TERSEMBUNYI: LOGIN PORTAL & SUPER ADMIN =====
+(function () {
+  // 1. Akses lewat URL (?admin=1 atau ?portal=1)
+  const params = new URLSearchParams(location.search);
+  if (params.get('admin') === '1') setTimeout(() => openAdmin(), 300);
+  if (params.get('portal') === '1') setTimeout(() => openCoord(), 300);
+
+  // 2. Pintasan keyboard (Ctrl+Shift+A = Admin, Ctrl+Shift+L = Login Portal)
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      openAdmin();
+    }
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      openCoord();
+    }
+  });
+
+  // 3. Ketuk 5 kali pada teks nama yayasan di footer (untuk HP)
+  let taps = 0, tapTimer;
+  const foot = document.getElementById('foot-secret');
+  if (foot) {
+    foot.addEventListener('click', () => {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => (taps = 0), 1500);
+      if (taps >= 5) {
+        taps = 0;
+        if (confirm('Buka Super Admin?\n(Pilih Batal untuk Login Portal Koordinator)')) {
+          openAdmin();
+        } else {
+          openCoord();
+        }
+      }
+    });
+  }
+})();
