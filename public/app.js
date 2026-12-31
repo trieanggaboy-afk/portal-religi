@@ -560,3 +560,72 @@ async function loadAutoNews() {
 
 // Jalankan otomatis saat halaman dimuat
 loadAutoNews();
+// ===== VIDEO BAWAAN SEMENTARA RELIGI TV (INA LIEM & PROF. BAGUS MULJADI) =====
+const DEFAULT_TV = [
+  {
+    title: 'Ina Liem: Realitas Pendidikan Indonesia & Masa Depan Generasi Muda',
+    category: 'Edukasi Kader',
+    url: 'https://www.youtube.com/watch?v=BQG4nMsDPMA',
+    desc: 'Diskusi mendalam bersama Ina Liem (Education & Career Consultant) tentang tantangan dan arah pendidikan Indonesia.'
+  },
+  {
+    title: 'Ina Liem & Dr. Itje Chodidjah: Evaluasi Reformasi Pendidikan',
+    category: 'Kajian & Inspirasi',
+    url: 'https://www.youtube.com/watch?v=iqPYsfGx89A',
+    desc: 'Podcast Jurusanku membahas persoalan kurikulum, kebijakan, dan masa depan belajar anak Indonesia.'
+  },
+  {
+    title: 'Ina Liem & Dr. Itje Chodidjah: Kesaksian Merdeka Belajar di Lapangan',
+    category: 'Edukasi Kader',
+    url: 'https://www.youtube.com/watch?v=NeRTNxrbpMo',
+    desc: 'Refleksi nyata dinamika dan praktik belajar di lapangan bersama para praktisi pendidikan.'
+  },
+  {
+    title: 'Prof. Bagus Muljadi: Riset, Pendidikan & Membangun Narasi Bangsa',
+    category: 'Podcast Pemuda',
+    url: 'https://www.youtube.com/watch?v=hvoHdMR1XRI',
+    desc: 'Obrolan bersama Prof. Bagus Muljadi (University of Nottingham) mengenai riset, pendidikan, dan logika sains.'
+  },
+  {
+    title: 'Prof. Bagus Muljadi: Bicara Akar Masalah Sosial & Pendidikan Indonesia',
+    category: 'Kajian & Inspirasi',
+    url: 'https://www.youtube.com/watch?v=6a5iKGEmhLE',
+    desc: 'Pembahasan tajam tentang akar persoalan pendidikan, budaya daerah, dan tanggung jawab generasi muda.'
+  },
+  {
+    title: 'Prof. Bagus Muljadi: Tanpa Narasi Pendidikan yang Kuat, Bangsa Ini Akan Punah',
+    category: 'Podcast Pemuda',
+    url: 'https://www.youtube.com/watch?v=JQUZmiI3-8s',
+    desc: 'Gagasan strategis pentingnya membangun narasi dan ekosistem pendidikan yang berdaya saing.'
+  }
+];
+
+function renderDefaultTV() {
+  const listEl = document.getElementById('l-tv');
+  const homeTv = document.getElementById('htv');
+  const hasRealTv = R.some(r => r.status === 'approved' && r.kind === 'tv');
+  if (hasRealTv) return; // Jika nanti sudah ada video asli RELIGI TV, otomatis pakai yang asli
+
+  const cardsHtml = DEFAULT_TV.map(v => tvCard({ data: v })).join('');
+  if (listEl) listEl.innerHTML = cardsHtml;
+  if (homeTv) {
+    homeTv.innerHTML = `
+      <div class="card p-5 space-y-4 border-2 border-rose-500/40">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase tracking-wider">● On Air — Highlight</span>
+            <h2 class="text-xl font-extrabold mt-1">RELIGI TV • Kurasi Ina Liem & Prof. Bagus Muljadi</h2>
+          </div>
+          <button class="btn" onclick="go('tv')">Lihat Semua Video →</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${DEFAULT_TV.slice(0, 3).map(v => tvCard({ data: v })).join('')}</div>
+      </div>`;
+  }
+}
+
+// Jalankan otomatis setelah data dimuat
+const _origRenderTV = render;
+render = function() {
+  _origRenderTV();
+  renderDefaultTV();
+};
