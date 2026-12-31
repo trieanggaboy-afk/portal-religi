@@ -88,29 +88,14 @@ function render(){
  }
  lpj();drawMap()}
 function viewOn(a,b){go('map');setTimeout(()=>map.setView([a,b],16),120)}
-function cleanLogoBg(src,cb){
-  const im=new Image();
-  im.crossOrigin='anonymous';
-  im.onload=()=>{
-    const oc=document.createElement('canvas');oc.width=im.width;oc.height=im.height;
-    const ox=oc.getContext('2d');ox.drawImage(im,0,0);
-    const id=ox.getImageData(0,0,oc.width,oc.height),d=id.data;
-    for(let i=0;i<d.length;i+=4){
-      const max=Math.max(d[i],d[i+1],d[i+2]);
-      if(max<45)d[i+3]=0;
-      else if(max<110)d[i+3]=Math.min(d[i+3],Math.round((max-45)*3.9));
-    }
-    ox.putImageData(id,0,0);
-    cb(oc.toDataURL('image/png'));
-  };
-  im.onerror=()=>cb(src);
-  im.src=src;
-}
 function applySite(){const t=S.theme||{},r=document.documentElement.style;
  [['--a',t.a],['--b',t.b],['--p',t.p],['--bg',t.bg],['--r',t.r]].forEach(([k,v])=>v&&r.setProperty(k,v));
  $('#hero').style.backgroundImage=S.heroImg?`linear-gradient(135deg,rgba(4,13,33,.86),rgba(11,34,86,.78)),url(${S.heroImg})`:'';
  const lgEl=$('#logo');
- if(S.logo){cleanLogoBg(S.logo,(cleanUrl)=>{lgEl.src=cleanUrl;lgEl.style.background='transparent';lgEl.classList.remove('hidden')})}else{lgEl.classList.add('hidden')}
+ if(lgEl){
+  if(S.logo){lgEl.src=S.logo;lgEl.style.background='transparent';lgEl.classList.remove('hidden')}
+  else if(lgEl.getAttribute('src')==='/logo.png'){lgEl.classList.remove('hidden')}
+ }
  Object.entries(S.texts||{}).forEach(([k,v])=>{const e=document.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v});
  $('#rek').innerHTML=(S.rekening||'Rekening Resmi RELIGI — Bank BCA 2790436591 a.n. Yayasan Relawan Inspirasi Generasi Indonesia')+' <button type="button" class="btn2 ml-2" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'2790436591\');toast(\'No. rekening 2790436591 disalin\')">Salin No. Rekening</button>';
  document.querySelectorAll('[data-opt]').forEach(s=>{const o=(S.options||{})[s.dataset.opt];if(o&&o.length){const v=s.value;s.innerHTML=o.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}});
@@ -130,8 +115,8 @@ function pkClose(){$('#pk').classList.add('hidden')}
 // ----- Kirim data -----
 let PH=[];function img(file,max,q,asPng){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{let w=i.width,h=i.height,s=Math.min(1,max/Math.max(w,h));w*=s;h*=s;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);res(asPng?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q))};i.src=fr.result};fr.readAsDataURL(file)})}
 async function photos(e){PH=await Promise.all([...e.target.files].slice(0,4).map(f=>img(f,900,.7)));$('#pv').innerHTML=PH.map(p=>`<img src="${p}" class="h-16 rounded">`).join('')}
-async function send(e,k){e.preventDefault();const f=e.target,d={};K[k].f.forEach(([n,,t])=>d[n]=t==='number'?+f[n].value:f[n].value.trim());d.lat=f.lat?f.lat.value:'';d.lng=f.lng?f.lng.value:'';if(k==='report'||k==='news'||k==='market')d.photos=PH;if(k==='report'||k==='aid'||k==='market')d.kta=d.kta.toUpperCase();
- try{const j=await api(k==='report'?'/api/coord?action=lpj':'/api/submit',{kind:k,data:d});toast(j.status==='approved'?`${K[k].tab} ${j.code} tersimpan & tampil di publik.`:`Terkirim! Kode: ${j.code} — menunggu persetujuan admin.`);if(k==='report')load();if(k==='donation')showRc({code:j.code,...d});if(k==='member')ktaShow({code:j.code,...d});f.reset();PH=[];if($('#pv'))$('#pv').innerHTML=''}catch(x){toast(x.message,1)}}
+async function send(e,k){e.preventDefault();const f=e.target,d={};K[k].f.forEach(([n,,t])=>d[n]=t==='number'?+f[n].value:f[n].value.trim());if(k==='member'){d.role='Kader Relawan';d.level='Kader Pratama (Relawan Pemula)'}d.lat=f.lat?f.lat.value:'';d.lng=f.lng?f.lng.value:'';if(k==='report'||k==='news'||k==='market')d.photos=PH;if(k==='report'||k==='aid'||k==='market')d.kta=d.kta.toUpperCase();
+ try{const j=await api(k==='report'?'/api/coord?action=lpj':'/api/submit',{kind:k,data:d});toast(j.status==='approved'?`${K[k].tab} ${j.code} tersimpan & tampil di publik.`:`Terkirim! Kode: ${j.code} — menunggu persetujuan admin.`);if(k==='report')load();if(k==='donation')showRc({code:j.code,...d});if(k==='member')ktaShow({code:j.code,...d});f.reset();if(k==='member')lockNewMemberDefaults();PH=[];if($('#pv'))$('#pv').innerHTML=''}catch(x){toast(x.message,1)}}
 // ----- Portal Terpadu & Admin -----
 function cmTab(t){['report','news','market','tv'].forEach(x=>{const el=$('#cmf-'+x),bt=$('#bt-cm-'+x);if(el)el.classList.toggle('hidden',x!==t);if(bt)bt.className=(x===t)?'btn':'btn2'})}
 function openKaderMarket(){$('#cm-login').classList.add('hidden');$('#cm-work').classList.remove('hidden');$('#cm-who').textContent='Mode Kader: Input Produk Marketplace';$('#cm-out').classList.add('hidden');['report','news','tv'].forEach(x=>{if($('#bt-cm-'+x))$('#bt-cm-'+x).classList.add('hidden')});cmTab('market')}
@@ -148,14 +133,14 @@ async function logout(){await api('/api/admin?action=logout',{});admin=false;loc
 function showAdmin(){$('#a-login').classList.add('hidden');$('#a-work').classList.remove('hidden');const t=S.theme||{};$('#c-a').value=t.a||'#0a1f4d';$('#c-b').value=t.b||'#1d4ed8';$('#c-p').value=t.p||'#3b82f6';$('#c-bg').value=t.bg||'#0a1128';$('#c-r').value=t.r||'1rem';$('#c-rek').value=S.rekening||'';atab('mod');modList()}
 function atab(t){['mod','look','opt','coord'].forEach(x=>$('#a-'+x).classList.toggle('hidden',x!==t));if(t==='opt')optEd();if(t==='coord')coordEd();if(t==='mod')modList()}
 function modList(){$('#mk').innerHTML=Object.keys(K).map(k=>`<button class="${k===modKind?'btn':'btn2'}" onclick="modKind='${k}';modList()">${K[k].tab} (${R.filter(r=>r.kind===k).length})</button>`).join('');
- $('#ml').innerHTML=R.filter(r=>r.kind===modKind).map(r=>`<div class="p-3 border rounded-xl flex justify-between gap-2"><div class="text-xs"><b>${esc(K[r.kind].t(r))}</b> <span class="px-2 rounded-full ${r.status==='approved'?'bg-emerald-100':'bg-amber-100'}">${r.status==='approved'?'Disetujui':'Menunggu'}</span><br>${esc(K[r.kind].s(r))}<br>${r.data.phone?'WA: '+esc(r.data.phone)+' • ':''}${r.data.lat?'GPS '+r.data.lat+', '+r.data.lng:''}</div><div class="flex gap-1 shrink-0">${r.status!=='approved'?`<button class="btn" onclick="act('approve',${r.id})">✓</button>`:''}<button class="btn" style="background:#e11d48" onclick="act('delete',${r.id})">🗑</button></div></div>`).join('')||'<p class="text-xs">Kosong.</p>'}
+ $('#ml').innerHTML=R.filter(r=>r.kind===modKind).map(r=>`<div class="p-3 border rounded-xl flex justify-between gap-2"><div class="text-xs"><b>${esc(K[r.kind].t(r))}</b> <span class="px-2 rounded-full ${r.status==='approved'?'bg-emerald-100':'bg-amber-100'}">${r.status==='approved'?'Disetujui':'Menunggu'}</span><br>${esc(K[r.kind].s(r))}<br>${r.data.phone?'WA: '+esc(r.data.phone)+' • ':''}${r.data.lat?'GPS '+r.data.lat+', '+r.data.lng:''}</div><div class="flex gap-1 shrink-0">${r.kind==='member'?`<button class="btn2" title="Edit Jabatan & Level" onclick="openEditMember(${r.id})">✏️</button>`:''}${r.status!=='approved'?`<button class="btn" onclick="act('approve',${r.id})">✓</button>`:''}<button class="btn" style="background:#e11d48" onclick="act('delete',${r.id})">🗑</button></div></div>`).join('')||'<p class="text-xs">Kosong.</p>'}
 async function act(a,id){if(a==='delete'&&!confirm('Hapus data ini?'))return;await api('/api/admin?action='+a,{id});await load();modList()}
 async function saveSite(){S.theme={a:$('#c-a').value,b:$('#c-b').value,p:$('#c-p').value,bg:$('#c-bg').value,r:$('#c-r').value};S.rekening=$('#c-rek').value;grabTexts();try{await api('/api/admin?action=settings',{settings:S});applySite();toast('Tampilan & redaksi dipublikasikan.')}catch(x){toast(x.message,1)}}
 function grabTexts(){S.texts=S.texts||{};document.querySelectorAll('[data-k]').forEach(e=>S.texts[e.dataset.k]=e.textContent.trim())}
 async function upImg(e,k,m){S[k]=await img(e.target.files[0],m,k==='logo'?1:.85,k==='logo');applySite();toast('Gambar dimuat — klik Simpan & Publikasikan.')}
 function toggleEdit(){editing=!editing;document.body.classList.toggle('edit',editing);document.querySelectorAll('[data-k]').forEach(e=>e.contentEditable=editing);$('#ebtn').textContent=editing?'Matikan Edit Teks':'Aktifkan Edit Teks Langsung di Halaman';if(editing){$('#adm').classList.add('hidden');toast('Klik teks bergaris biru untuk mengedit, lalu buka Super Admin → Simpan.')}}
 function optEd(){$('#optg').innerHTML=[...document.querySelectorAll('[data-opt]')].filter((s,i,a)=>a.findIndex(x=>x.dataset.opt===s.dataset.opt)===i).map(s=>`<label class="block font-bold">${s.dataset.opt}<textarea data-o="${s.dataset.opt}" rows="4" class="inp">${[...s.options].map(o=>esc(o.text)).join('\n')}</textarea></label>`).join('')}
-async function saveOpts(){S.options={};document.querySelectorAll('[data-o]').forEach(t=>S.options[t.dataset.o]=t.value.split('\n').map(x=>x.trim()).filter(Boolean));try{await api('/api/admin?action=settings',{settings:S});applySite();toast('Dropdown tersimpan.')}catch(x){toast(x.message,1)}}
+async function saveOpts(){S.options={};document.querySelectorAll('[data-o]').forEach(t=>S.options[t.dataset.opt]=t.value.split('\n').map(x=>x.trim()).filter(Boolean));try{await api('/api/admin?action=settings',{settings:S});applySite();toast('Dropdown tersimpan.')}catch(x){toast(x.message,1)}}
 
 const KTA=`<div class="card p-5 space-y-3 text-sm"><p class="text-[11px] font-bold uppercase tracking-widest text-teal-700">Kartu Tanda Anggota Digital — RELIGI Indonesia</p><div id="kta1">Belum ada anggota.</div><div class="flex gap-2"><input id="kq" class="inp" placeholder="Cari No. KTA, cth RLG-2026-1234"><button type="button" class="btn2" onclick="ktaFind()">Cari</button></div><button type="button" class="btn w-full" onclick="dlKta()">Unduh KTA Digital (PNG)</button></div>`;
 let KM=null;
@@ -216,38 +201,30 @@ function dlKta(){
   const draw=(lgImg)=>{
     const W=960,H=1520,c=document.createElement('canvas');c.width=W;c.height=H;
     const x=c.getContext('2d');
-
     const bg=x.createLinearGradient(0,0,W,H);
     bg.addColorStop(0,'#040d21');bg.addColorStop(0.52,'#0b2256');bg.addColorStop(1,'#061331');
     x.fillStyle=bg;x.beginPath();x.roundRect(0,0,W,H,64);x.fill();
-
     x.save();x.beginPath();x.roundRect(0,0,W,H,64);x.clip();
-
     const gl1=x.createRadialGradient(W*0.85,H*0.14,20,W*0.85,H*0.14,480);
     gl1.addColorStop(0,'rgba(56,189,248,0.26)');gl1.addColorStop(1,'rgba(56,189,248,0)');
     x.fillStyle=gl1;x.fillRect(0,0,W,H);
     const gl2=x.createRadialGradient(W*0.12,H*0.84,20,W*0.12,H*0.84,460);
     gl2.addColorStop(0,'rgba(245,158,11,0.18)');gl2.addColorStop(1,'rgba(245,158,11,0)');
     x.fillStyle=gl2;x.fillRect(0,0,W,H);
-
     x.strokeStyle='rgba(255,255,255,0.04)';x.lineWidth=2;
     for(let i=-H;i<W+H;i+=85){x.beginPath();x.moveTo(i,0);x.lineTo(i+H*0.6,H);x.stroke()}
     x.save();x.translate(W/2,H/2);x.rotate(-0.48);
     x.fillStyle='rgba(255,255,255,0.03)';x.font='bold 180px sans-serif';x.textAlign='center';
     x.fillText('RELIGI',0,-220);x.fillText('RELIGI',0,320);
     x.restore();
-
     const topBar=x.createLinearGradient(0,0,W,0);
     topBar.addColorStop(0,'#f59e0b');topBar.addColorStop(0.5,'#38bdf8');topBar.addColorStop(1,'#f59e0b');
     x.fillStyle=topBar;x.fillRect(0,0,W,18);
     x.restore();
-
     x.strokeStyle='rgba(251,191,36,0.38)';x.lineWidth=4;
     x.beginPath();x.roundRect(14,14,W-28,H-28,54);x.stroke();
-
     x.fillStyle='rgba(2,6,23,0.8)';x.beginPath();x.roundRect(W/2-78,52,156,28,14);x.fill();
     x.strokeStyle='rgba(255,255,255,0.22)';x.lineWidth=2;x.stroke();
-
     x.textAlign='center';
     if(lgImg){
       const cleanLogo=stripDarkBg(lgImg);
@@ -257,24 +234,19 @@ function dlKta(){
     }else{
       x.fillStyle='#fff';x.font='bold 78px sans-serif';x.fillText('RELIGI',W/2,195);
     }
-
     x.fillStyle='#fcd34d';x.font='bold 24px sans-serif';
     x.fillText('KARTU TANDA ANGGOTA DIGITAL',W/2,268);
-
     const sep=x.createLinearGradient(160,0,W-160,0);
     sep.addColorStop(0,'rgba(251,191,36,0)');sep.addColorStop(0.5,'rgba(251,191,36,0.75)');sep.addColorStop(1,'rgba(251,191,36,0)');
     x.fillStyle=sep;x.fillRect(160,296,W-320,3);
-
     const ring=x.createLinearGradient(W/2-110,335,W/2+110,555);
     ring.addColorStop(0,'#38bdf8');ring.addColorStop(1,'#f59e0b');
     x.beginPath();x.arc(W/2,445,112,0,7);x.fillStyle=ring;x.fill();
     x.beginPath();x.arc(W/2,445,102,0,7);x.fillStyle='#081739';x.fill();
     x.fillStyle='#fff';x.font='bold 104px sans-serif';x.fillText((KM.name||'?')[0].toUpperCase(),W/2,482);
-
     let fs=58;x.font='bold '+fs+'px sans-serif';
     while(x.measureText(KM.name).width>W-120&&fs>28){fs-=2;x.font='bold '+fs+'px sans-serif'}
     x.fillStyle='#ffffff';x.fillText(KM.name,W/2,626);
-
     x.fillStyle='#bae6fd';x.font='30px sans-serif';
     x.fillText(KM.role,W/2,676,W-120);
     if(KM.level){
@@ -284,41 +256,27 @@ function dlKta(){
       x.beginPath();x.roundRect((W-lw)/2,704,lw,46,23);x.fill();x.stroke();
       x.fillStyle='#fcd34d';x.fillText(lv,W/2,735,lw-24);
     }
-
     x.fillStyle='rgba(255,255,255,0.08)';x.strokeStyle='rgba(125,211,252,0.4)';x.lineWidth=2;
     x.beginPath();x.roundRect(W/2-270,782,540,104,24);x.fill();x.stroke();
     x.fillStyle='#cbd5e1';x.font='bold 18px sans-serif';x.fillText('NOMOR REGISTRASI KADER',W/2,816);
     x.fillStyle='#7dd3fc';x.font='bold 44px monospace';x.fillText(KM.code,W/2,866);
-
     x.fillStyle='#e2e8f0';x.font='28px sans-serif';x.fillText(KM.institution,W/2,942,W-120);
     x.fillStyle='#94a3b8';x.font='26px sans-serif';x.fillText(KM.city+', '+KM.province,W/2,982,W-120);
-
     const q=qrOf(ktaText(KM)),n=q.getModuleCount(),mg=4,S2=Math.floor(330/(n+2*mg)),T=S2*(n+2*mg),ox=(W-T)/2,oy=1030;
     x.fillStyle='#fff';x.strokeStyle='rgba(251,191,36,0.65)';x.lineWidth=4;
     x.beginPath();x.roundRect(ox-22,oy-22,T+44,T+44,28);x.fill();x.stroke();
     x.fillStyle='#061331';
     for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+mg)*S2,oy+(r+mg)*S2,S2,S2);
-
     x.fillStyle='#bae6fd';x.font='italic 22px sans-serif';
     x.fillText('Pindai QR untuk verifikasi keanggotaan resmi',W/2,oy+T+62);
-
     x.fillStyle='rgba(255,255,255,0.12)';x.fillRect(90,H-96,W-180,2);
     x.textAlign='left';x.fillStyle='#94a3b8';x.font='bold 20px sans-serif';
     x.fillText('RELIGI INDONESIA',96,H-54);
     x.textAlign='right';x.fillStyle='#fcd34d';x.font='bold 20px sans-serif';
     x.fillText('VERIFIED KADER',W-96,H-54);
-
     const a=document.createElement('a');a.download='KTA-'+KM.code+'.png';a.href=c.toDataURL('image/png');a.click();
   };
-
-  if(S.logo){
-    const im=new Image();
-    im.onload=()=>draw(im);
-    im.onerror=()=>draw(null);
-    im.src=S.logo;
-  }else{
-    draw(null);
-  }
+  if(S.logo){const im=new Image();im.onload=()=>draw(im);im.onerror=()=>draw(null);im.src=S.logo}else{draw(null)}
 }
 const TOP={report:`<div class="card p-5 space-y-4"><div class="flex flex-wrap justify-between gap-3"><div><span class="text-xs font-bold uppercase text-teal-700">Realisasi Lapangan & Dana Terpakai</span><h2 data-k="lpj_h" class="text-2xl font-extrabold">Realisasi Kegiatan & LPJ Berbasis Peta</h2><p class="text-xs text-slate-600">Dokumentasi foto realisasi kegiatan dan jumlah dana yang digunakan dari setiap Penanggung Jawab, terhubung langsung ke peta.</p></div><button class="btn h-fit" onclick="go('map')">🗺 Buka Peta Sebaran</button></div><div id="lpjs" class="grid sm:grid-cols-3 gap-3"></div></div>`};
 const CALC=`<div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-teal-700">Kalkulator Program CSR</span><h3 class="font-extrabold">Simulasi Dampak Kemitraan</h3><p class="text-xs text-slate-600">Sesuaikan alokasi dana CSR untuk melihat estimasi penerima manfaat dan titik simpul yang dapat digerakkan bersama RELIGI.</p><select id="cf" class="inp" onchange="calc()"><option value="rutilahu">RELIGI Peduli — Bedah Rumah & Hunian Layak</option><option value="cerdas">RELIGI Cerdas — Beasiswa & Rumah Belajar</option><option value="kreatif">RELIGI Kreatif — Inkubasi UMKM Pemuda</option></select><div class="flex justify-between text-xs font-bold"><span>Anggaran CSR</span><span id="cl"></span></div><input id="cb" type="range" min="50" max="5000" step="50" value="250" class="w-full" oninput="calc()"><div id="cr" class="p-3 rounded-xl bg-slate-50 border text-sm space-y-1"></div></div>`;
@@ -498,12 +456,112 @@ function buildStatic(){buildHome();const mk=(id,h)=>{const e=document.createElem
 mk('hist',`<div><span class="text-xs font-bold uppercase text-teal-700">Sejarah & Keteladanan Bangsa</span><h2 data-k="hs_h" class="text-2xl font-extrabold">Jejak Pergerakan & Teladan Pemimpin Bangsa</h2><p data-k="hs_d" class="text-sm text-slate-600">Mempelajari kesinambungan semangat kebangkitan nasional, nilai keislaman & kebangsaan, serta landasan pemikiran pemberdayaan masyarakat.</p></div><div class="grid md:grid-cols-4 gap-3">${[['1908','Kebangkitan Nasional','Kesadaran kolektif pemuda & terpelajar memajukan pendidikan serta martabat bangsa.'],['1928','Sumpah Pemuda','Ikatan persatuan satu tanah air, satu bangsa, dan satu bahasa Indonesia.'],['1945','Proklamasi & Pancasila','Kemandirian bangsa berlandaskan Ketuhanan, Kemanusiaan, Persatuan, Musyawarah & Keadilan Sosial.'],['2026–2045','Gerakan Simpul & Emas 2045','Transformasi relawan menjadi gerakan akar rumput yang melayani, belajar, dan memimpin.']].map((x,i)=>`<div class="card p-4"><b class="text-sky-300">${x[0]}</b><h3 data-k="tl${i}" class="font-bold">${x[1]}</h3><p data-k="tld${i}" class="text-xs text-slate-600">${x[2]}</p></div>`).join('')}</div><div class="flex gap-2 flex-wrap items-center"><h3 class="font-extrabold mr-2">Tokoh Inspirasi & Pemikir Pemberdayaan</h3><button class="btn" onclick="hf('all')">Semua</button><button class="btn2" onclick="hf('Pergerakan & Kemerdekaan')">Pergerakan & Kemerdekaan</button><button class="btn2" onclick="hf('Landasan Pemikiran Gerakan')">Landasan Pemikiran</button></div><div id="hg" class="grid md:grid-cols-3 gap-4"></div>`);
 mk('acad','<div class="flex flex-wrap justify-between items-center gap-3"><div><span class="text-xs font-bold uppercase text-teal-700">Akademi Kader RELIGI</span><h2 data-k="ak_h" class="font-extrabold text-2xl">Modul Pembelajaran & Kaderisasi</h2><p data-k="ak_d" class="text-sm text-slate-600">Selesaikan modul pembelajaran untuk menguatkan kapasitas relawan sekaligus melengkapi prasyarat sertifikat kader.</p></div><span id="mp" class="btn2"></span></div><div id="mg" class="grid md:grid-cols-3 gap-4"></div>');
 mk('sim','<div class="flex justify-between"><div><span class="text-xs font-bold uppercase text-teal-700">Evaluasi Wawasan</span><h2 class="font-extrabold text-xl">Kuis Nilai & Strategi RELIGI</h2></div><button class="btn2 h-fit" onclick="resetSim()">Ulangi Permainan</button></div><div class="grid lg:grid-cols-2 gap-5"><div class="card p-5 space-y-3"><div id="qz" class="space-y-3"></div></div><div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-sky-300">Tantangan Simulasi</span><h3 class="font-extrabold">Simulasi Pengambilan Keputusan Simpul</h3><div id="sc" class="space-y-3"></div></div></div><div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-teal-700">Permainan Edukatif</span><h3 class="font-extrabold">Misi Ketepatan Prinsip Gerakan (5 Pilar & Pagar Integritas)</h3><div id="gm" class="grid md:grid-cols-2 gap-3"></div></div>')}
+
 build();hf('all');mods();resetSim();calc();go('home');load().then(()=>{const q=new URLSearchParams(location.search).get('kta');if(q){go('member');$('#kq').value=q;ktaFind()}});
+
+// ===== KUNCI JABATAN (KADER RELAWAN) & LEVEL (PRATAMA) + TOOLTIP =====
+function lockField(form, fieldName, lockedValue, tipText, noteText) {
+  const sel = form.querySelector(`select[name="${fieldName}"]`);
+  if (!sel) return;
+  sel.value = lockedValue;
+  sel.setAttribute('disabled', 'disabled');
+  sel.classList.add('opacity-80', 'cursor-not-allowed');
+  let hidden = form.querySelector(`input[name="${fieldName}"][type="hidden"]`);
+  if (!hidden) {
+    hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.name = fieldName;
+    hidden.value = lockedValue;
+    form.appendChild(hidden);
+  } else {
+    hidden.value = lockedValue;
+  }
+  const label = sel.closest('label');
+  sel.title = tipText;
+  if (label) {
+    label.title = tipText;
+    if (!label.querySelector(`.lock-note-${fieldName}`)) {
+      const note = document.createElement('span');
+      note.className = `lock-note-${fieldName} block text-[11px] font-normal text-amber-300/90 mt-1`;
+      note.textContent = noteText;
+      label.appendChild(note);
+    }
+  }
+}
+function lockNewMemberDefaults() {
+  const form = document.querySelector('form[data-kind="member"]');
+  if (!form) return;
+  lockField(
+    form, 'role', 'Kader Relawan',
+    'Pendaftaran awal hanya dibuka untuk peran Kader Relawan. Perubahan jabatan/penugasan ke Koordinator atau Pengurus ditentukan oleh Admin.',
+    '🔒 Pendaftaran awal hanya dibuka untuk jabatan Kader Relawan.'
+  );
+  lockField(
+    form, 'level', 'Kader Pratama (Relawan Pemula)',
+    'Semua pendaftar baru wajib memulai dari level Kader Pratama (Relawan Pemula). Peningkatan ke level Kader Madya atau Utama dilakukan dan diverifikasi oleh Admin.',
+    '🔒 Terkunci otomatis di level pertama. Kenaikan level diverifikasi oleh Admin.'
+  );
+}
+lockNewMemberDefaults();
+
+// ===== FITUR EDIT JABATAN & LEVEL KADER DI SUPER ADMIN =====
+const ROLE_OPTIONS = [
+  'Kader Relawan','Koordinator Simpul Desa/Kelurahan','Pengurus Daerah (Kab/Kota)',
+  'Pengurus Wilayah (Provinsi)','Pengurus Pusat','Anggota GARDA RELIGI','Anggota SAPA RELIGI'
+];
+const LEVEL_OPTIONS = [
+  'Kader Pratama (Relawan Pemula)','Kader Madya (Penggerak Simpul)','Kader Utama (Pemimpin Muda)'
+];
+function openEditMember(id) {
+  const r = R.find(x => x.id === id);
+  if (!r) return;
+  let modal = document.getElementById('adm-edit-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'adm-edit-modal';
+    modal.className = 'fixed inset-0 z-[4000] bg-black/70 flex items-center justify-center p-4';
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `
+    <div class="card modal p-5 w-full max-w-md space-y-4 border border-amber-300/30">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Edit Jabatan & Level Kader</h3>
+        <button type="button" class="btn2 text-xs" onclick="document.getElementById('adm-edit-modal').remove()">✕</button>
+      </div>
+      <div class="text-xs text-slate-300">
+        <b class="text-white text-sm">${esc(r.data.name)}</b><br>
+        No. KTA: <span class="font-mono text-sky-300">${esc(r.code)}</span>
+      </div>
+      <label class="block text-xs font-bold">Peran / Jabatan
+        <select id="ed-role" class="inp mt-1">${ROLE_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.role ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      </label>
+      <label class="block text-xs font-bold">Jenjang / Level Kader
+        <select id="ed-level" class="inp mt-1">${LEVEL_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.level ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="btn2" onclick="document.getElementById('adm-edit-modal').remove()">Batal</button>
+        <button type="button" class="btn" onclick="saveEditMember(${r.id})">Simpan Perubahan</button>
+      </div>
+    </div>`;
+}
+async function saveEditMember(id) {
+  const role = document.getElementById('ed-role').value;
+  const level = document.getElementById('ed-level').value;
+  try {
+    await api('/api/admin?action=updateMember', { id, role, level });
+    document.getElementById('adm-edit-modal').remove();
+    toast('Jabatan & level kader berhasil diperbarui.');
+    await load();
+    modList();
+  } catch (x) {
+    toast(x.message, 1);
+  }
+}
+
 // ===== FITUR BERITA OTOMATIS (PENDIDIKAN & SOSIAL) =====
 async function loadAutoNews() {
   const sec = document.getElementById('t-news');
   if (!sec) return;
-
   let box = document.getElementById('auto-news-wrap');
   if (!box) {
     box = document.createElement('div');
@@ -520,26 +578,20 @@ async function loadAutoNews() {
       </div>
       <div id="auto-news-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
         <p class="text-xs text-slate-500">Memuat berita pendidikan & sosial terbaru…</p>
-      </div>
-    `;
+      </div>`;
     sec.appendChild(box);
   }
-
   const listEl = document.getElementById('auto-news-list');
   try {
     const res = await fetch('/api/news-feed');
     const data = await res.json();
     const items = data.items || [];
-
     if (!items.length) {
       listEl.innerHTML = '<p class="text-xs text-slate-500">Belum ada berita terbaru saat ini.</p>';
       return;
     }
-
     listEl.innerHTML = items.map(item => {
-      const tgl = item.pubDate
-        ? new Date(item.pubDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
-        : '';
+      const tgl = item.pubDate ? new Date(item.pubDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       return `
         <a href="${esc(item.link)}" target="_blank" rel="noopener" class="p-4 rounded-xl bg-slate-50 border hover:border-sky-400 transition flex flex-col justify-between gap-2 group">
           <div class="space-y-1.5">
@@ -550,16 +602,14 @@ async function loadAutoNews() {
             <h4 class="font-bold text-sm leading-snug group-hover:text-sky-400 transition">${esc(item.title)}</h4>
           </div>
           <span class="text-[11px] font-bold text-teal-600">Baca di sumber asli →</span>
-        </a>
-      `;
+        </a>`;
     }).join('');
   } catch {
     listEl.innerHTML = '<p class="text-xs text-rose-500">Gagal memuat berita otomatis. Silakan coba lagi nanti.</p>';
   }
 }
-
-// Jalankan otomatis saat halaman dimuat
 loadAutoNews();
+
 // ===== VIDEO BAWAAN SEMENTARA RELIGI TV (PENDIDIKAN & SOSIAL) =====
 const DEFAULT_TV = [
   {
@@ -599,13 +649,11 @@ const DEFAULT_TV = [
     desc: 'Potret aksi nyata kerelawanan dan solidaritas sosial di tengah masyarakat Indonesia.'
   }
 ];
-
 function renderDefaultTV() {
   const listEl = document.getElementById('l-tv');
   const homeTv = document.getElementById('htv');
   const hasRealTv = R.some(r => r.status === 'approved' && r.kind === 'tv');
-  if (hasRealTv) return; // Jika nanti sudah ada video asli RELIGI TV, otomatis pakai yang asli
-
+  if (hasRealTv) return;
   const cardsHtml = DEFAULT_TV.map(v => tvCard({ data: v })).join('');
   if (listEl) listEl.innerHTML = cardsHtml;
   if (homeTv) {
@@ -622,181 +670,18 @@ function renderDefaultTV() {
       </div>`;
   }
 }
-
-// Jalankan otomatis setelah data dimuat
 const _origRenderTV = render;
-render = function() {
+render = function () {
   _origRenderTV();
   renderDefaultTV();
 };
-// ===== KUNCI JABATAN (KADER RELAWAN) & LEVEL (PRATAMA) + TOOLTIP =====
-function lockField(form, fieldName, lockedValue, tipText, noteText) {
-  const sel = form.querySelector(`select[name="${fieldName}"]`);
-  if (!sel) return;
 
-  sel.value = lockedValue;
-  sel.setAttribute('disabled', 'disabled');
-  sel.classList.add('opacity-80', 'cursor-not-allowed');
-
-  // Input hidden agar nilai tetap terkirim saat form di-submit
-  let hidden = form.querySelector(`input[name="${fieldName}"][type="hidden"]`);
-  if (!hidden) {
-    hidden = document.createElement('input');
-    hidden.type = 'hidden';
-    hidden.name = fieldName;
-    hidden.value = lockedValue;
-    form.appendChild(hidden);
-  } else {
-    hidden.value = lockedValue;
-  }
-
-  // Tooltip saat kursor diarahkan & catatan kecil di bawah kolom
-  const label = sel.closest('label');
-  sel.title = tipText;
-  if (label) {
-    label.title = tipText;
-    if (!label.querySelector(`.lock-note-${fieldName}`)) {
-      const note = document.createElement('span');
-      note.className = `lock-note-${fieldName} block text-[11px] font-normal text-amber-300/90 mt-1`;
-      note.textContent = noteText;
-      label.appendChild(note);
-    }
-  }
-}
-
-function lockNewMemberDefaults() {
-  const form = document.querySelector('form[data-kind="member"]');
-  if (!form) return;
-
-  // Kunci Jabatan -> Kader Relawan
-  lockField(
-    form,
-    'role',
-    'Kader Relawan',
-    'Pendaftaran awal hanya dibuka untuk peran Kader Relawan. Perubahan jabatan/penugasan ke Koordinator atau Pengurus ditentukan oleh Admin.',
-    '🔒 Pendaftaran awal hanya dibuka untuk jabatan Kader Relawan.'
-  );
-
-  // Kunci Jenjang Kaderisasi -> Kader Pratama (Relawan Pemula)
-  lockField(
-    form,
-    'level',
-    'Kader Pratama (Relawan Pemula)',
-    'Semua pendaftar baru wajib memulai dari level Kader Pratama (Relawan Pemula). Peningkatan ke level Kader Madya atau Utama dilakukan dan diverifikasi oleh Admin.',
-    '🔒 Terkunci otomatis di level pertama. Kenaikan level diverifikasi oleh Admin.'
-  );
-}
-
-// Jalankan otomatis saat halaman dimuat
-lockNewMemberDefaults();
-// ===== FITUR EDIT JABATAN & LEVEL KADER DI SUPER ADMIN =====
-const ROLE_OPTIONS = [
-  'Kader Relawan',
-  'Koordinator Simpul Desa/Kelurahan',
-  'Pengurus Daerah (Kab/Kota)',
-  'Pengurus Wilayah (Provinsi)',
-  'Pengurus Pusat',
-  'Anggota GARDA RELIGI',
-  'Anggota SAPA RELIGI'
-];
-
-const LEVEL_OPTIONS = [
-  'Kader Pratama (Relawan Pemula)',
-  'Kader Madya (Penggerak Simpul)',
-  'Kader Utama (Pemimpin Muda)'
-];
-
-// Sisipkan tombol Edit (✏️) di setiap baris data member pada panel Super Admin
-const _origModList = modList;
-modList = function () {
-  _origModList();
-  if (modKind !== 'member') return;
-
-  const list = R.filter(r => r.kind === 'member');
-  const ml = document.getElementById('ml');
-  if (!ml) return;
-
-  ml.innerHTML = list.map(r => `
-    <div class="p-3 border rounded-xl flex justify-between gap-2 items-start">
-      <div class="text-xs space-y-0.5">
-        <b>${esc(K[r.kind].t(r))}</b>
-        <span class="px-2 rounded-full ${r.status==='approved'?'bg-emerald-100 text-emerald-900':'bg-amber-100 text-amber-900'}">${r.status==='approved'?'Disetujui':'Menunggu'}</span>
-        <br>${esc(r.code || '')} • <b>${esc(r.data.role || '-')}</b> • <span class="text-amber-300">${esc(r.data.level || '-')}</span>
-        <br>${esc(r.data.city || '')}, ${esc(r.data.province || '')}
-        ${r.data.phone ? '<br>WA: ' + esc(r.data.phone) : ''}
-      </div>
-      <div class="flex gap-1 shrink-0">
-        <button class="btn2" title="Edit Jabatan & Level" onclick="openEditMember(${r.id})">✏️</button>
-        ${r.status !== 'approved' ? `<button class="btn" title="Setujui" onclick="act('approve',${r.id})">✓</button>` : ''}
-        <button class="btn" title="Hapus" style="background:#e11d48" onclick="act('delete',${r.id})">🗑</button>
-      </div>
-    </div>
-  `).join('') || '<p class="text-xs">Kosong.</p>';
-};
-
-function openEditMember(id) {
-  const r = R.find(x => x.id === id);
-  if (!r) return;
-
-  let modal = document.getElementById('adm-edit-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'adm-edit-modal';
-    modal.className = 'fixed inset-0 z-[4000] bg-black/70 flex items-center justify-center p-4';
-    document.body.appendChild(modal);
-  }
-
-  modal.innerHTML = `
-    <div class="card modal p-5 w-full max-w-md space-y-4 border border-amber-300/30">
-      <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-base">Edit Jabatan & Level Kader</h3>
-        <button type="button" class="btn2 text-xs" onclick="document.getElementById('adm-edit-modal').remove()">✕</button>
-      </div>
-      <div class="text-xs text-slate-300">
-        <b class="text-white text-sm">${esc(r.data.name)}</b><br>
-        No. KTA: <span class="font-mono text-sky-300">${esc(r.code)}</span>
-      </div>
-      <label class="block text-xs font-bold">
-        Peran / Jabatan
-        <select id="ed-role" class="inp mt-1">
-          ${ROLE_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.role ? 'selected' : ''}>${esc(o)}</option>`).join('')}
-        </select>
-      </label>
-      <label class="block text-xs font-bold">
-        Jenjang / Level Kader
-        <select id="ed-level" class="inp mt-1">
-          ${LEVEL_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.level ? 'selected' : ''}>${esc(o)}</option>`).join('')}
-        </select>
-      </label>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" class="btn2" onclick="document.getElementById('adm-edit-modal').remove()">Batal</button>
-        <button type="button" class="btn" onclick="saveEditMember(${r.id})">Simpan Perubahan</button>
-      </div>
-    </div>
-  `;
-}
-
-async function saveEditMember(id) {
-  const role = document.getElementById('ed-role').value;
-  const level = document.getElementById('ed-level').value;
-  try {
-    await api('/api/admin?action=updateMember', { id, role, level });
-    document.getElementById('adm-edit-modal').remove();
-    toast('Jabatan & level kader berhasil diperbarui.');
-    await load();
-    modList();
-  } catch (x) {
-    toast(x.message, 1);
-  }
-}
 // ===== AKSES TERSEMBUNYI: LOGIN PORTAL & SUPER ADMIN =====
 (function () {
-  // 1. Akses lewat URL (?admin=1 atau ?portal=1)
   const params = new URLSearchParams(location.search);
-  if (params.get('admin') === '1') setTimeout(() => openAdmin(), 300);
-  if (params.get('portal') === '1') setTimeout(() => openCoord(), 300);
+  if (params.get('admin') === '1') setTimeout(() => openAdmin(), 400);
+  if (params.get('portal') === '1') setTimeout(() => openCoord(), 400);
 
-  // 2. Pintasan keyboard (Ctrl+Shift+X = Admin, Ctrl+Shift+P = Login Portal)
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') {
       e.preventDefault();
@@ -807,3 +692,22 @@ async function saveEditMember(id) {
       openCoord();
     }
   });
+
+  let taps = 0, tapTimer;
+  const foot = document.getElementById('foot-secret');
+  if (foot) {
+    foot.addEventListener('click', () => {
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => (taps = 0), 1500);
+      if (taps >= 5) {
+        taps = 0;
+        if (confirm('Buka Super Admin?\n(Pilih Batal untuk Login Portal Koordinator)')) {
+          openAdmin();
+        } else {
+          openCoord();
+        }
+      }
+    });
+  }
+})();
