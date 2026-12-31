@@ -112,7 +112,7 @@
   border-color: #fbbf24;
 }
 
-/* === LOGO, HEADER & BACKGROUND HERO ELEGAN === */
+/* === LOGO, HEADER & BACKGROUND HERO BERSIH === */
 #logo {
   background: transparent !important;
 }
@@ -126,7 +126,7 @@ body {
               #040d21 !important;
 }
 
-/* Perbaikan tulisan RELIGI besar di latar belakang bagian Hero (Selamat Datang) */
+/* Hero bersih tanpa tulisan/logo transparan di belakang */
 #hero {
   position: relative;
   overflow: hidden;
@@ -134,28 +134,13 @@ body {
   border-radius: 1.5rem;
   background-color: #071535;
   background-image:
-    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
-    radial-gradient(circle at 12% 85%, rgba(245, 158, 11, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.16), transparent 42%),
+    radial-gradient(circle at 12% 85%, rgba(245, 158, 11, 0.10), transparent 42%),
     linear-gradient(135deg, #040d21 0%, #0b2256 55%, #071535 100%);
 }
 #hero > * {
   position: relative;
   z-index: 2;
-}
-#hero::before {
-  content: "RELIGI";
-  position: absolute;
-  right: -1rem;
-  bottom: -1.8rem;
-  font-size: clamp(6rem, 16vw, 13rem);
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.045);
-  -webkit-text-stroke: 1.5px rgba(251, 191, 36, 0.14);
-  pointer-events: none;
-  user-select: none;
-  z-index: 1;
 }
 #hero::after {
   content: "";
@@ -203,8 +188,8 @@ body {
 <main class="max-w-6xl mx-auto px-4 py-6">
 <section id="t-home" class="tab on space-y-6">
 <div id="hero" class="hero text-white p-8 sm:p-12 space-y-3">
-<div class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">STRATEGI GERAKAN 2026–2029 • MENUJU INDONESIA EMAS 2045</div>
-<h1 data-k="h1" class="text-3xl sm:text-5xl font-extrabold">Selamat Datang, Sobat Religi!</h1>
+<div class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">MENUJU INDONESIA EMAS 2045</div>
+<h1 class="text-3xl sm:text-5xl font-extrabold min-h-[1.25em]"><span id="hero-type" data-k="h1">Selamat Datang, Sobat Religi!</span><span class="tw-cursor"></span></h1>
 <p data-k="h2" class="text-lg italic text-teal-100">"Dari relawan menjadi gerakan: pemuda yang melayani, belajar, dan memimpin dari kampungnya sendiri menuju Indonesia Emas 2045."</p>
 <p data-k="h3" class="text-slate-200 max-w-3xl">RELIGI (Relawan Inspirasi Generasi Indonesia) adalah wadah kolaborasi masyarakat, perusahaan, pengusaha, dan generasi muda aktif yang religius, nasionalis, kreatif, dan inspiratif. Masyarakat adalah subjek pembangunan, bukan objek.</p>
 <div class="flex flex-wrap gap-2 pt-2"><button class="btn" onclick="go('acad')">Mulai Belajar Materi</button><button class="btn" onclick="go('member')">Pendaftaran Kader & KTA</button><button class="btn2" onclick="go('sim')">Tantangan Simulasi</button><button class="btn" style="background:#dc2626" onclick="go('tv')">📺 Tonton RELIGI TV</button></div>
@@ -327,6 +312,42 @@ function closeCineIntro(){
     }
   }
   setTimeout(typeNext, 600);
+})();
+
+// === HERO TYPEWRITER BERULANG (TERUS BERGERAK) ===
+(function loopHeroType(){
+  const el = document.getElementById('hero-type');
+  if (!el) return;
+  const fullText = 'Selamat Datang, Sobat Religi!';
+  let idx = fullText.length;
+  let deleting = true;
+
+  function step(){
+    if (document.body.classList.contains('edit')) {
+      setTimeout(step, 500);
+      return;
+    }
+    if (!deleting) {
+      idx++;
+      el.textContent = fullText.slice(0, idx);
+      if (idx >= fullText.length) {
+        deleting = true;
+        setTimeout(step, 2200);
+        return;
+      }
+      setTimeout(step, 120);
+    } else {
+      idx--;
+      el.textContent = fullText.slice(0, idx);
+      if (idx <= 0) {
+        deleting = false;
+        setTimeout(step, 550);
+        return;
+      }
+      setTimeout(step, 55);
+    }
+  }
+  setTimeout(step, 2000);
 })();
 </script>
 <script src="/app.js"></script>
