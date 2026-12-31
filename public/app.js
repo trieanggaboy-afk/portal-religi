@@ -689,3 +689,103 @@ function lockNewMemberDefaults() {
 
 // Jalankan otomatis saat halaman dimuat
 lockNewMemberDefaults();
+// ===== FITUR EDIT JABATAN & LEVEL KADER DI SUPER ADMIN =====
+const ROLE_OPTIONS = [
+  'Kader Relawan',
+  'Koordinator Simpul Desa/Kelurahan',
+  'Pengurus Daerah (Kab/Kota)',
+  'Pengurus Wilayah (Provinsi)',
+  'Pengurus Pusat',
+  'Anggota GARDA RELIGI',
+  'Anggota SAPA RELIGI'
+];
+
+const LEVEL_OPTIONS = [
+  'Kader Pratama (Relawan Pemula)',
+  'Kader Madya (Penggerak Simpul)',
+  'Kader Utama (Pemimpin Muda)'
+];
+
+// Sisipkan tombol Edit (✏️) di setiap baris data member pada panel Super Admin
+const _origModList = modList;
+modList = function () {
+  _origModList();
+  if (modKind !== 'member') return;
+
+  const list = R.filter(r => r.kind === 'member');
+  const ml = document.getElementById('ml');
+  if (!ml) return;
+
+  ml.innerHTML = list.map(r => `
+    <div class="p-3 border rounded-xl flex justify-between gap-2 items-start">
+      <div class="text-xs space-y-0.5">
+        <b>${esc(K[r.kind].t(r))}</b>
+        <span class="px-2 rounded-full ${r.status==='approved'?'bg-emerald-100 text-emerald-900':'bg-amber-100 text-amber-900'}">${r.status==='approved'?'Disetujui':'Menunggu'}</span>
+        <br>${esc(r.code || '')} • <b>${esc(r.data.role || '-')}</b> • <span class="text-amber-300">${esc(r.data.level || '-')}</span>
+        <br>${esc(r.data.city || '')}, ${esc(r.data.province || '')}
+        ${r.data.phone ? '<br>WA: ' + esc(r.data.phone) : ''}
+      </div>
+      <div class="flex gap-1 shrink-0">
+        <button class="btn2" title="Edit Jabatan & Level" onclick="openEditMember(${r.id})">✏️</button>
+        ${r.status !== 'approved' ? `<button class="btn" title="Setujui" onclick="act('approve',${r.id})">✓</button>` : ''}
+        <button class="btn" title="Hapus" style="background:#e11d48" onclick="act('delete',${r.id})">🗑</button>
+      </div>
+    </div>
+  `).join('') || '<p class="text-xs">Kosong.</p>';
+};
+
+function openEditMember(id) {
+  const r = R.find(x => x.id === id);
+  if (!r) return;
+
+  let modal = document.getElementById('adm-edit-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'adm-edit-modal';
+    modal.className = 'fixed inset-0 z-[4000] bg-black/70 flex items-center justify-center p-4';
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="card modal p-5 w-full max-w-md space-y-4 border border-amber-300/30">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Edit Jabatan & Level Kader</h3>
+        <button type="button" class="btn2 text-xs" onclick="document.getElementById('adm-edit-modal').remove()">✕</button>
+      </div>
+      <div class="text-xs text-slate-300">
+        <b class="text-white text-sm">${esc(r.data.name)}</b><br>
+        No. KTA: <span class="font-mono text-sky-300">${esc(r.code)}</span>
+      </div>
+      <label class="block text-xs font-bold">
+        Peran / Jabatan
+        <select id="ed-role" class="inp mt-1">
+          ${ROLE_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.role ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="block text-xs font-bold">
+        Jenjang / Level Kader
+        <select id="ed-level" class="inp mt-1">
+          ${LEVEL_OPTIONS.map(o => `<option value="${esc(o)}" ${o === r.data.level ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        </select>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="btn2" onclick="document.getElementById('adm-edit-modal').remove()">Batal</button>
+        <button type="button" class="btn" onclick="saveEditMember(${r.id})">Simpan Perubahan</button>
+      </div>
+    </div>
+  `;
+}
+
+async function saveEditMember(id) {
+  const role = document.getElementById('ed-role').value;
+  const level = document.getElementById('ed-level').value;
+  try {
+    await api('/api/admin?action=updateMember', { id, role, level });
+    document.getElementById('adm-edit-modal').remove();
+    toast('Jabatan & level kader berhasil diperbarui.');
+    await load();
+    modList();
+  } catch (x) {
+    toast(x.message, 1);
+  }
+}
