@@ -499,3 +499,64 @@ mk('hist',`<div><span class="text-xs font-bold uppercase text-teal-700">Sejarah 
 mk('acad','<div class="flex flex-wrap justify-between items-center gap-3"><div><span class="text-xs font-bold uppercase text-teal-700">Akademi Kader RELIGI</span><h2 data-k="ak_h" class="font-extrabold text-2xl">Modul Pembelajaran & Kaderisasi</h2><p data-k="ak_d" class="text-sm text-slate-600">Selesaikan modul pembelajaran untuk menguatkan kapasitas relawan sekaligus melengkapi prasyarat sertifikat kader.</p></div><span id="mp" class="btn2"></span></div><div id="mg" class="grid md:grid-cols-3 gap-4"></div>');
 mk('sim','<div class="flex justify-between"><div><span class="text-xs font-bold uppercase text-teal-700">Evaluasi Wawasan</span><h2 class="font-extrabold text-xl">Kuis Nilai & Strategi RELIGI</h2></div><button class="btn2 h-fit" onclick="resetSim()">Ulangi Permainan</button></div><div class="grid lg:grid-cols-2 gap-5"><div class="card p-5 space-y-3"><div id="qz" class="space-y-3"></div></div><div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-sky-300">Tantangan Simulasi</span><h3 class="font-extrabold">Simulasi Pengambilan Keputusan Simpul</h3><div id="sc" class="space-y-3"></div></div></div><div class="card p-5 space-y-3"><span class="text-xs font-bold uppercase text-teal-700">Permainan Edukatif</span><h3 class="font-extrabold">Misi Ketepatan Prinsip Gerakan (5 Pilar & Pagar Integritas)</h3><div id="gm" class="grid md:grid-cols-2 gap-3"></div></div>')}
 build();hf('all');mods();resetSim();calc();go('home');load().then(()=>{const q=new URLSearchParams(location.search).get('kta');if(q){go('member');$('#kq').value=q;ktaFind()}});
+// ===== FITUR BERITA OTOMATIS (PENDIDIKAN & SOSIAL) =====
+async function loadAutoNews() {
+  const sec = document.getElementById('t-news');
+  if (!sec) return;
+
+  let box = document.getElementById('auto-news-wrap');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'auto-news-wrap';
+    box.className = 'card p-5 space-y-4 mt-5';
+    box.innerHTML = `
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-white/10 pb-3">
+        <div>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 uppercase tracking-wider">Update Otomatis</span>
+          <h3 class="font-extrabold text-lg mt-1">Kabar Pendidikan & Sosial Indonesia</h3>
+          <p class="text-xs text-slate-500">Berita terkurasi otomatis dari berbagai media nasional seputar pendidikan, literasi, beasiswa, relawan, dan aksi sosial.</p>
+        </div>
+        <button type="button" class="btn2 text-xs" onclick="loadAutoNews()">↻ Muat Ulang</button>
+      </div>
+      <div id="auto-news-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <p class="text-xs text-slate-500">Memuat berita pendidikan & sosial terbaru…</p>
+      </div>
+    `;
+    sec.appendChild(box);
+  }
+
+  const listEl = document.getElementById('auto-news-list');
+  try {
+    const res = await fetch('/api/news-feed');
+    const data = await res.json();
+    const items = data.items || [];
+
+    if (!items.length) {
+      listEl.innerHTML = '<p class="text-xs text-slate-500">Belum ada berita terbaru saat ini.</p>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(item => {
+      const tgl = item.pubDate
+        ? new Date(item.pubDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+        : '';
+      return `
+        <a href="${esc(item.link)}" target="_blank" rel="noopener" class="p-4 rounded-xl bg-slate-50 border hover:border-sky-400 transition flex flex-col justify-between gap-2 group">
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center gap-2 text-[10px]">
+              <span class="font-bold px-2 py-0.5 rounded bg-slate-900 text-sky-300">${esc(item.source)}</span>
+              <span class="text-slate-500">${esc(tgl)}</span>
+            </div>
+            <h4 class="font-bold text-sm leading-snug group-hover:text-sky-400 transition">${esc(item.title)}</h4>
+          </div>
+          <span class="text-[11px] font-bold text-teal-600">Baca di sumber asli →</span>
+        </a>
+      `;
+    }).join('');
+  } catch {
+    listEl.innerHTML = '<p class="text-xs text-rose-500">Gagal memuat berita otomatis. Silakan coba lagi nanti.</p>';
+  }
+}
+
+// Jalankan otomatis saat halaman dimuat
+loadAutoNews();
