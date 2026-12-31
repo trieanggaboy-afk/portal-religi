@@ -569,28 +569,28 @@ const DEFAULT_TV = [
     desc: 'Diskusi mendalam bersama Ina Liem (Education & Career Consultant) tentang tantangan dan arah pendidikan Indonesia.'
   },
   {
-    title: 'Ina Liem & Dr. Itje Chodidjah: Evaluasi Reformasi Pendidikan',
-    category: 'Kajian & Inspirasi',
-    url: 'https://www.youtube.com/watch?v=iqPYsfGx89A',
-    desc: 'Podcast Jurusanku membahas persoalan kurikulum, kebijakan, dan masa depan belajar anak Indonesia.'
-  },
-  {
-    title: 'Ina Liem & Dr. Itje Chodidjah: Kesaksian Merdeka Belajar di Lapangan',
-    category: 'Edukasi Kader',
-    url: 'https://www.youtube.com/watch?v=NeRTNxrbpMo',
-    desc: 'Refleksi nyata dinamika dan praktik belajar di lapangan bersama para praktisi pendidikan.'
-  },
-  {
     title: 'Prof. Bagus Muljadi: Riset, Pendidikan & Membangun Narasi Bangsa',
     category: 'Podcast Pemuda',
     url: 'https://www.youtube.com/watch?v=hvoHdMR1XRI',
     desc: 'Obrolan bersama Prof. Bagus Muljadi (University of Nottingham) mengenai riset, pendidikan, dan logika sains.'
   },
   {
+    title: 'Ina Liem & Dr. Itje Chodidjah: Evaluasi Reformasi Pendidikan',
+    category: 'Kajian & Inspirasi',
+    url: 'https://www.youtube.com/watch?v=iqPYsfGx89A',
+    desc: 'Podcast Jurusanku membahas persoalan kurikulum, kebijakan, dan masa depan belajar anak Indonesia.'
+  },
+  {
     title: 'Prof. Bagus Muljadi: Bicara Akar Masalah Sosial & Pendidikan Indonesia',
     category: 'Kajian & Inspirasi',
     url: 'https://www.youtube.com/watch?v=6a5iKGEmhLE',
     desc: 'Pembahasan tajam tentang akar persoalan pendidikan, budaya daerah, dan tanggung jawab generasi muda.'
+  },
+  {
+    title: 'Ina Liem & Dr. Itje Chodidjah: Kesaksian Merdeka Belajar di Lapangan',
+    category: 'Edukasi Kader',
+    url: 'https://www.youtube.com/watch?v=NeRTNxrbpMo',
+    desc: 'Refleksi nyata dinamika dan praktik belajar di lapangan bersama para praktisi pendidikan.'
   },
   {
     title: 'Prof. Bagus Muljadi: Tanpa Narasi Pendidikan yang Kuat, Bangsa Ini Akan Punah',
@@ -618,7 +618,7 @@ function renderDefaultTV() {
           </div>
           <button class="btn" onclick="go('tv')">Lihat Semua Video →</button>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${DEFAULT_TV.slice(0, 3).map(v => tvCard({ data: v })).join('')}</div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>
       </div>`;
   }
 }
