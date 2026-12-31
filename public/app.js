@@ -629,43 +629,63 @@ render = function() {
   _origRenderTV();
   renderDefaultTV();
 };
-// ===== KUNCI LEVEL KADER BARU (WAJIB PRATAMA) + TOOLTIP =====
-function lockNewMemberLevel() {
-  const form = document.querySelector('form[data-kind="member"]');
-  if (!form) return;
-  const sel = form.querySelector('select[name="level"]');
+// ===== KUNCI JABATAN (KADER RELAWAN) & LEVEL (PRATAMA) + TOOLTIP =====
+function lockField(form, fieldName, lockedValue, tipText, noteText) {
+  const sel = form.querySelector(`select[name="${fieldName}"]`);
   if (!sel) return;
 
-  // Pastikan nilainya selalu level pertama (Kader Pratama)
-  sel.value = 'Kader Pratama (Relawan Pemula)';
+  sel.value = lockedValue;
   sel.setAttribute('disabled', 'disabled');
   sel.classList.add('opacity-80', 'cursor-not-allowed');
 
-  // Tambahkan input hidden agar nilai tetap terkirim saat form di-submit
-  let hidden = form.querySelector('input[name="level"][type="hidden"]');
+  // Input hidden agar nilai tetap terkirim saat form di-submit
+  let hidden = form.querySelector(`input[name="${fieldName}"][type="hidden"]`);
   if (!hidden) {
     hidden = document.createElement('input');
     hidden.type = 'hidden';
-    hidden.name = 'level';
-    hidden.value = 'Kader Pratama (Relawan Pemula)';
+    hidden.name = fieldName;
+    hidden.value = lockedValue;
     form.appendChild(hidden);
+  } else {
+    hidden.value = lockedValue;
   }
 
-  // Tambahkan penjelasan saat kursor diarahkan (tooltip native)
+  // Tooltip saat kursor diarahkan & catatan kecil di bawah kolom
   const label = sel.closest('label');
-  const tipText = 'Semua pendaftar baru wajib memulai dari level Kader Pratama (Relawan Pemula). Peningkatan ke level Kader Madya atau Utama dilakukan dan diverifikasi oleh Admin.';
   sel.title = tipText;
   if (label) {
     label.title = tipText;
-    // Tambahkan catatan teks kecil yang jelas di bawah kolom
-    if (!label.querySelector('.level-note')) {
+    if (!label.querySelector(`.lock-note-${fieldName}`)) {
       const note = document.createElement('span');
-      note.className = 'level-note block text-[11px] font-normal text-amber-300/90 mt-1';
-      note.textContent = '🔒 Terkunci otomatis di level pertama. Kenaikan level diverifikasi oleh Admin.';
+      note.className = `lock-note-${fieldName} block text-[11px] font-normal text-amber-300/90 mt-1`;
+      note.textContent = noteText;
       label.appendChild(note);
     }
   }
 }
 
+function lockNewMemberDefaults() {
+  const form = document.querySelector('form[data-kind="member"]');
+  if (!form) return;
+
+  // Kunci Jabatan -> Kader Relawan
+  lockField(
+    form,
+    'role',
+    'Kader Relawan',
+    'Pendaftaran awal hanya dibuka untuk peran Kader Relawan. Perubahan jabatan/penugasan ke Koordinator atau Pengurus ditentukan oleh Admin.',
+    '🔒 Pendaftaran awal hanya dibuka untuk jabatan Kader Relawan.'
+  );
+
+  // Kunci Jenjang Kaderisasi -> Kader Pratama (Relawan Pemula)
+  lockField(
+    form,
+    'level',
+    'Kader Pratama (Relawan Pemula)',
+    'Semua pendaftar baru wajib memulai dari level Kader Pratama (Relawan Pemula). Peningkatan ke level Kader Madya atau Utama dilakukan dan diverifikasi oleh Admin.',
+    '🔒 Terkunci otomatis di level pertama. Kenaikan level diverifikasi oleh Admin.'
+  );
+}
+
 // Jalankan otomatis saat halaman dimuat
-lockNewMemberLevel();
+lockNewMemberDefaults();
