@@ -7,7 +7,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <link rel="stylesheet" href="/style.css">
 <style>
-/* === CINEMATIC SLIDING DOOR INTRO === */
 #cine-intro {
   position: fixed;
   inset: 0;
@@ -111,8 +110,6 @@
   color: #fff;
   border-color: #fbbf24;
 }
-
-/* === LOGO, HEADER & BACKGROUND HERO BERSIH === */
 #logo {
   background: transparent !important;
 }
@@ -125,8 +122,6 @@ body {
               radial-gradient(circle at 10% 25%, rgba(245, 158, 11, 0.06), transparent 40%),
               #040d21 !important;
 }
-
-/* Hero bersih tanpa tulisan/logo/blob transparan di belakang */
 #hero,
 .hero {
   position: relative;
@@ -272,23 +267,27 @@ body {
 <div id="a-opt" class="hidden space-y-3 text-xs"><div id="optg" class="grid sm:grid-cols-2 gap-3"></div><button class="btn" onclick="saveOpts()">Simpan Dropdown</button></div>
 </div></div></div>
 
+<script src="/app.js"></script>
+<script src="/anim.js"></script>
+<script src="/fx3.js"></script>
+<script src="/guide.js"></script>
 <script>
-// === CINEMATIC TYPEWRITER & SLIDING DOOR TRANSITION ===
+// === PINTU GESER INTRO ===
 function closeCineIntro(){
-  const el = document.getElementById('cine-intro');
+  var el = document.getElementById('cine-intro');
   if (!el || el.classList.contains('is-done')) return;
   el.classList.add('is-open');
-  const hero = document.getElementById('hero');
+  var hero = document.getElementById('hero');
   if (hero) hero.classList.add('hero-enter');
-  setTimeout(() => {
+  setTimeout(function(){
     el.classList.add('is-done');
     document.body.style.overflow = '';
   }, 1500);
 }
-(function runCineIntro(){
-  const intro = document.getElementById('cine-intro');
-  const target = document.getElementById('cine-type');
-  const sub = document.getElementById('cine-sub');
+(function(){
+  var intro = document.getElementById('cine-intro');
+  var target = document.getElementById('cine-type');
+  var sub = document.getElementById('cine-sub');
   if (!intro || !target) return;
   if (sessionStorage.getItem('religi_intro_seen')) {
     intro.remove();
@@ -296,8 +295,8 @@ function closeCineIntro(){
   }
   sessionStorage.setItem('religi_intro_seen', '1');
   document.body.style.overflow = 'hidden';
-  const text = 'Selamat Datang, Sobat Religi.';
-  let i = 0;
+  var text = 'Selamat Datang, Sobat Religi.';
+  var i = 0;
   function typeNext(){
     if (i < text.length) {
       target.textContent += text.charAt(i);
@@ -311,37 +310,28 @@ function closeCineIntro(){
   setTimeout(typeNext, 600);
 })();
 
-// === HERO TYPEWRITER BERULANG (MOBILE & DESKTOP SAFE) ===
-(function startMobileSafeTypewriter(){
-  function run(){
-    const el = document.getElementById('hero-type');
-    if (!el) return;
-    const fullText = 'Selamat Datang, Sobat Religi!';
-    let idx = fullText.length;
-    let deleting = true;
-    let pause = 12;
+// === KETIKAN HERO (LANGSUNG JALAN DI HP & DESKTOP) ===
+(function(){
+  var fullText = 'Selamat Datang, Sobat Religi!';
+  var idx = fullText.length;
+  var deleting = true;
+  var pause = 14;
 
-    setInterval(() => {
-      if (document.body.classList.contains('edit')) return;
-      if (pause > 0) { pause--; return; }
+  setInterval(function(){
+    var el = document.getElementById('hero-type');
+    if (!el || document.body.classList.contains('edit')) return;
+    if (pause > 0) { pause--; return; }
 
-      if (deleting) {
-        idx--;
-        el.textContent = fullText.slice(0, idx);
-        if (idx <= 0) { deleting = false; pause = 5; }
-      } else {
-        idx++;
-        el.textContent = fullText.slice(0, idx);
-        if (idx >= fullText.length) { deleting = true; pause = 18; }
-      }
-    }, 110);
-  }
-  if (document.readyState === 'complete') run();
-  else window.addEventListener('load', run);
+    if (deleting) {
+      idx--;
+      el.textContent = fullText.slice(0, idx);
+      if (idx <= 0) { deleting = false; pause = 5; }
+    } else {
+      idx++;
+      el.textContent = fullText.slice(0, idx);
+      if (idx >= fullText.length) { deleting = true; pause = 18; }
+    }
+  }, 110);
 })();
 </script>
-<script src="/app.js"></script>
-<script src="/anim.js"></script>
-<script src="/fx3.js"></script>
-<script src="/guide.js"></script>
 </body></html>
