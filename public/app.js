@@ -706,3 +706,145 @@ render = function () {
     });
   }
 })();
+// ===== KOLABORASI MARKETPLACE LOKAL + PENCARIAN MARKETPLACE EKSTERNAL SESUAI DOMISILI =====
+function formatWaLink(phone, product, price, region) {
+  let clean = String(phone || '').replace(/\D/g, '');
+  if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+  if (!clean.startsWith('62') && clean.length > 8) clean = '62' + clean;
+  const msg = `Halo Kak, saya sesama kader RELIGI. Saya tertarik dengan produk *${product}* (${rp(price)}) dari wilayah *${region || '-'}* yang ada di Marketplace Portal RELIGI. Apakah masih tersedia?`;
+  return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
+}
+
+function initMarketFilterBar() {
+  const sec = document.getElementById('t-market');
+  if (!sec || document.getElementById('mkt-filter-bar')) return;
+
+  const list = document.getElementById('l-market');
+  if (!list) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'mkt-filter-bar';
+  bar.className = 'card p-4 mb-4 space-y-3 border border-emerald-500/30';
+  bar.innerHTML = `
+    <div class="grid sm:grid-cols-3 gap-3 items-end">
+      <label class="block text-xs font-bold sm:col-span-2">
+        Cari Produk / Jasa
+        <input id="mkt-q" type="text" class="inp mt-1" placeholder="Ketik nama barang, kuliner, alat, atau jasa…" oninput="renderMarketEnhanced()">
+      </label>
+      <label class="block text-xs font-bold">
+        Domisili / Kota (Ketik atau Pilih)
+        <input id="mkt-city" list="mkt-city-list" type="text" class="inp mt-1" placeholder="Contoh: Bandung, Surabaya…" oninput="renderMarketEnhanced()">
+        <datalist id="mkt-city-list"></datalist>
+      </label>
+    </div>
+    <div id="mkt-external-box" class="pt-3 border-t border-white/10 space-y-2">
+      <p class="text-[11px] font-bold text-sky-300">🌐 Cari juga di Marketplace Lain & Iklan Internet (Sesuai Domisili):</p>
+      <div class="flex flex-wrap gap-2" id="mkt-ext-links"></div>
+    </div>
+  `;
+  list.parentElement.insertBefore(bar, list);
+}
+
+function updateExternalMarketLinks(query, city) {
+  const box = document.getElementById('mkt-ext-links');
+  if (!box) return;
+
+  const q = (query || '').trim();
+  const c = (city || '').trim();
+  const combined = [q, c].filter(Boolean).join(' ').trim();
+
+  if (!combined) {
+    box.innerHTML = `<span class="text-[11px] text-slate-400">Ketik nama barang dan/atau domisili di atas untuk memunculkan tautan pencarian Tokopedia, Shopee & Google Shopping.</span>`;
+    return;
+  }
+
+  const encAll = encodeURIComponent(combined);
+  const encQ = encodeURIComponent(q || 'produk lokal');
+  const encCity = encodeURIComponent(c);
+
+  const tokpedUrl = `https://www.tokopedia.com/search?st=product&q=${encAll}`;
+  const shopeeUrl = `https://shopee.co.id/search?keyword=${encAll}`;
+  const gShopUrl = `https://www.google.com/search?tbm=shop&q=${encAll}`;
+  const gMapsUrl = `https://www.google.com/maps/search/${encQ}${c ? '+di+' + encCity : ''}`;
+
+  box.innerHTML = `
+    <a href="${tokpedUrl}" target="_blank" rel="noopener" class="btn2 text-xs px-3 py-1.5 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white">🛒 Tokopedia (${esc(c || 'Semua')})</a>
+    <a href="${shopeeUrl}" target="_blank" rel="noopener" class="btn2 text-xs px-3 py-1.5 border border-orange-500/40 text-orange-300 hover:bg-orange-600 hover:text-white">🛍 Shopee (${esc(c || 'Semua')})</a>
+    <a href="${gShopUrl}" target="_blank" rel="noopener" class="btn2 text-xs px-3 py-1.5 border border-sky-500/40 text-sky-300 hover:bg-sky-600 hover:text-white">🔍 Google Shopping / Iklan</a>
+    <a href="${gMapsUrl}" target="_blank" rel="noopener" class="btn2 text-xs px-3 py-1.5 border border-amber-500/40 text-amber-300 hover:bg-amber-600 hover:text-white">📍 Toko Terdekat di Peta</a>
+  `;
+}
+
+function renderMarketEnhanced() {
+  const listEl = document.getElementById('l-market');
+  if (!listEl) return;
+
+  initMarketFilterBar();
+
+  const allMarket = R.filter(r => r.status === 'approved' && r.kind === 'market');
+  const dataList = document.getElementById('mkt-city-list');
+
+  // Isi saran kota otomatis dari produk kader yang sudah terdaftar
+  if (dataList) {
+    const cities = [...new Set(allMarket.map(r => (r.data.region || '').trim()).filter(Boolean))].sort();
+    dataList.innerHTML = cities.map(c => `<option value="${esc(c)}"></option>`).join('');
+  }
+
+  const q = (document.getElementById('mkt-q')?.value || '').trim().toLowerCase();
+  const selectedCity = (document.getElementById('mkt-city')?.value || '').trim().toLowerCase();
+
+  // Perbarui tautan pencarian eksternal sesuai kata kunci & domisili
+  updateExternalMarketLinks(
+    document.getElementById('mkt-q')?.value || '',
+    document.getElementById('mkt-city')?.value || ''
+  );
+
+  const filtered = allMarket.filter(r => {
+    const region = (r.data.region || '').trim().toLowerCase();
+    const matchCity = !selectedCity || region.includes(selectedCity);
+    const text = `${r.data.product || ''} ${r.data.desc || ''} ${region}`.toLowerCase();
+    const matchQ = !q || text.includes(q);
+    return matchCity && matchQ;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `
+      <div class="p-4 rounded-2xl bg-slate-50 border border-white/10 col-span-full text-center space-y-2">
+        <p class="text-xs text-slate-400">Belum ada produk internal kader RELIGI yang cocok dengan pencarian <b>"${esc(q || 'semua produk')}"</b> di domisili <b>"${esc(selectedCity || 'semua wilayah')}"</b>.</p>
+        <p class="text-xs text-sky-300">Gunakan tombol <b>Tokopedia / Shopee / Google Shopping</b> di atas untuk langsung menemukan barang serupa di kota Anda.</p>
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(r => {
+    const d = r.data || {};
+    const ph = (d.photos || [])[0];
+    const waUrl = d.phone ? formatWaLink(d.phone, d.product, d.price, d.region) : '#';
+    return `
+      <div class="p-4 rounded-2xl bg-slate-50 border border-white/10 flex flex-col justify-between gap-3">
+        <div class="space-y-2">
+          ${ph ? `<img src="${ph}" alt="${esc(d.product)}" class="w-full aspect-video object-cover rounded-xl">` : ''}
+          <div class="flex flex-wrap justify-between items-center gap-1 text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">📍 ${esc(d.region || 'Indonesia')}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30 font-bold">✓ Kader Terverifikasi</span>
+          </div>
+          <h4 class="font-extrabold text-sm leading-snug">${esc(d.product)}</h4>
+          <p class="text-base font-extrabold text-emerald-400">${rp(d.price)}</p>
+          <p class="text-xs text-slate-500 line-clamp-3">${esc(d.desc)}</p>
+        </div>
+        ${d.phone
+          ? `<a href="${waUrl}" target="_blank" rel="noopener" class="btn w-full text-center text-xs" style="background:#059669">💬 Pesan via WhatsApp</a>`
+          : `<span class="text-[11px] text-slate-400">Kontak belum tersedia</span>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+// Otomatis jalankan setiap kali fungsi render() dipanggil
+const _origRenderMkt = render;
+render = function () {
+  _origRenderMkt();
+  renderMarketEnhanced();
+};
