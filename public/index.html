@@ -112,10 +112,9 @@
   border-color: #fbbf24;
 }
 
-/* === LOGO & HEADER ELEGAN (AUTO-HILANGKAN KOTAK HITAM) === */
+/* === LOGO, HEADER & BACKGROUND HERO ELEGAN === */
 #logo {
-  mix-blend-mode: screen;
-  filter: contrast(1.15) brightness(1.05);
+  background: transparent !important;
 }
 header {
   background: linear-gradient(180deg, rgba(4, 13, 33, 0.96), rgba(7, 21, 53, 0.94)) !important;
@@ -125,6 +124,48 @@ body {
   background: radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.08), transparent 40%),
               radial-gradient(circle at 10% 25%, rgba(245, 158, 11, 0.06), transparent 40%),
               #040d21 !important;
+}
+
+/* Perbaikan tulisan RELIGI besar di latar belakang bagian Hero (Selamat Datang) */
+#hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  border-radius: 1.5rem;
+  background-color: #071535;
+  background-image:
+    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.18), transparent 42%),
+    radial-gradient(circle at 12% 85%, rgba(245, 158, 11, 0.12), transparent 42%),
+    linear-gradient(135deg, #040d21 0%, #0b2256 55%, #071535 100%);
+}
+#hero > * {
+  position: relative;
+  z-index: 2;
+}
+#hero::before {
+  content: "RELIGI";
+  position: absolute;
+  right: -1rem;
+  bottom: -1.8rem;
+  font-size: clamp(6rem, 16vw, 13rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.045);
+  -webkit-text-stroke: 1.5px rgba(251, 191, 36, 0.14);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+#hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #f59e0b, #38bdf8, #f59e0b, transparent);
+  z-index: 3;
 }
 </style>
 </head>
@@ -260,7 +301,7 @@ function closeCineIntro(){
   setTimeout(() => {
     el.classList.add('is-done');
     document.body.style.overflow = '';
-  }, 1450);
+  }, 1500);
 }
 (function runCineIntro(){
   const intro = document.getElementById('cine-intro');
@@ -279,13 +320,13 @@ function closeCineIntro(){
     if (i < text.length) {
       target.textContent += text.charAt(i);
       i++;
-      setTimeout(typeNext, 68);
+      setTimeout(typeNext, 145);
     } else {
       if (sub) sub.style.opacity = '1';
-      setTimeout(closeCineIntro, 950);
+      setTimeout(closeCineIntro, 1600);
     }
   }
-  setTimeout(typeNext, 350);
+  setTimeout(typeNext, 600);
 })();
 </script>
 <script src="/app.js"></script>
